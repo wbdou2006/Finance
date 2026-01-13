@@ -1,0 +1,3690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Calculators</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 240px;
+            background-color: #ffffff;
+            border-right: 1px solid #e5e5e7;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .logo {
+            padding: 0 20px 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+
+        .nav-items {
+            flex: 1;
+            padding: 0 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #6e6e73;
+            font-size: 15px;
+        }
+
+        .nav-item:hover {
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+        }
+
+        .nav-item.active {
+            background-color: #667eea;
+            color: white;
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-title {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .page-subtitle {
+            color: #6e6e73;
+            font-size: 16px;
+        }
+
+        /* Calculator Card */
+        .calculator-card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            max-width: 600px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+        }
+
+        .slider-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #007AFF;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+            min-width: 120px;
+            text-align: right;
+        }
+
+        .slider-value:hover {
+            background-color: #f5f5f7;
+        }
+
+        .slider-value.editing {
+            background-color: white;
+            border: 2px solid #007AFF;
+            outline: none;
+        }
+
+        .slider-value input {
+            font-size: 20px;
+            font-weight: 600;
+            color: #007AFF;
+            border: none;
+            background: transparent;
+            text-align: right;
+            width: 100%;
+            outline: none;
+        }
+
+        .slider-percentage {
+            font-size: 14px;
+            color: #6e6e73;
+            font-weight: 400;
+        }
+
+        .form-slider {
+            width: 100%;
+            height: 6px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: linear-gradient(to right, #007AFF 0%, #007AFF 50%, #d2d2d7 50%, #d2d2d7 100%);
+            border-radius: 3px;
+            outline: none;
+            transition: background 0.15s ease;
+        }
+
+        .form-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .form-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        .form-slider::-webkit-slider-thumb:active {
+            transform: scale(1.05);
+        }
+
+        .form-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .form-slider::-moz-range-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        .form-slider::-moz-range-thumb:active {
+            transform: scale(1.05);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #d2d2d7;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            margin-top: 32px;
+            padding-top: 32px;
+            border-top: 1px solid #e5e5e7;
+            display: none;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px;
+            background-color: #f5f5f7;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .result-label {
+            font-size: 15px;
+            color: #6e6e73;
+        }
+
+        .result-value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+
+        .result-highlight {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border: 2px solid #667eea;
+        }
+
+        .result-highlight .result-value {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        /* Amortization Link */
+        .amortization-link-container {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 1px solid #e5e5e7;
+        }
+
+        .amortization-link {
+            display: inline-block;
+            color: #667eea;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 12px 24px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .amortization-link:hover {
+            background-color: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Amortization Graph Section */
+        .amortization-graph-section {
+            margin-top: 32px;
+            padding: 24px;
+            background-color: #f5f5f7;
+            border-radius: 12px;
+        }
+
+        .amortization-graph-section canvas {
+            max-height: 400px;
+        }
+
+        /* Amortization Table */
+        .amortization-table-container {
+            margin-top: 32px;
+        }
+
+        .totals-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .total-item {
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 14px;
+            color: #6e6e73;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .total-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+
+        .amortization-table-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .amortization-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .amortization-table thead {
+            position: sticky;
+            top: 0;
+            background-color: #f5f5f7;
+            z-index: 10;
+        }
+
+        .amortization-table th {
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1d1d1f;
+            border-bottom: 2px solid #e5e5e7;
+        }
+
+        .amortization-table th:first-child {
+            padding-left: 20px;
+        }
+
+        .amortization-table th:last-child {
+            padding-right: 20px;
+        }
+
+        .amortization-table tbody tr {
+            border-bottom: 1px solid #e5e5e7;
+        }
+
+        .amortization-table tbody tr:hover {
+            background-color: #f5f5f7;
+        }
+
+        .amortization-table tbody tr.year-header {
+            background-color: #f5f5f7;
+            font-weight: 600;
+        }
+
+        .amortization-table tbody tr.year-header:hover {
+            background-color: #e5e5e7;
+        }
+
+        .amortization-table td {
+            padding: 12px;
+            font-size: 14px;
+            color: #1d1d1f;
+        }
+
+        .amortization-table td:first-child {
+            padding-left: 20px;
+            color: #6e6e73;
+        }
+
+        .amortization-table td:last-child {
+            padding-right: 20px;
+        }
+
+        /* Investment Growth Table */
+        .investment-growth-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px; /* Ensures horizontal scroll when needed */
+        }
+
+        .investment-growth-table thead {
+            position: sticky;
+            top: 0;
+            background-color: #667eea;
+            z-index: 10;
+            color: white;
+        }
+
+        .investment-growth-table th {
+            padding: 14px 16px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+            white-space: nowrap;
+        }
+
+        .investment-growth-table th.sticky-col {
+            position: sticky;
+            left: 0;
+            background-color: #667eea;
+            z-index: 20;
+            text-align: left;
+            padding-left: 20px;
+            box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .investment-growth-table th:last-child {
+            border-right: none;
+        }
+
+        .investment-growth-table tbody tr {
+            border-bottom: 1px solid #e5e5e7;
+        }
+
+        .investment-growth-table tbody tr:hover {
+            background-color: #f5f5f7;
+        }
+
+        .investment-growth-table tbody tr:nth-child(5n) {
+            background-color: #f9f9fb;
+            font-weight: 600;
+        }
+
+        .investment-growth-table td {
+            padding: 12px 16px;
+            font-size: 14px;
+            color: #1d1d1f;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .investment-growth-table td:first-child {
+            position: sticky;
+            left: 0;
+            background-color: white;
+            text-align: left;
+            padding-left: 20px;
+            color: #6e6e73;
+            font-weight: 600;
+            z-index: 5;
+            box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .investment-growth-table tbody tr:nth-child(5n) td:first-child {
+            background-color: #f9f9fb;
+        }
+
+        .investment-growth-table tbody tr:hover td:first-child {
+            background-color: #f5f5f7;
+        }
+
+        .investment-growth-table td.highlight {
+            background-color: rgba(102, 126, 234, 0.15);
+            font-weight: 600;
+        }
+
+        /* Open Window Button */
+        .open-window-btn {
+            background-color: #50c9ce;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .open-window-btn:hover {
+            background-color: #3fb5ba;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(80, 201, 206, 0.3);
+        }
+
+        .open-window-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Projection Scenarios */
+        #projectionScenariosContainer {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .scenario-card {
+            background-color: white;
+            border: 2px solid #e5e5e7;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .scenario-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .scenario-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f5f5f7;
+        }
+
+        .scenario-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .scenario-badge {
+            background-color: #f5f5f7;
+            color: #6e6e73;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .scenario-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .scenario-label {
+            font-size: 13px;
+            color: #6e6e73;
+        }
+
+        .scenario-value {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+
+        /* Two-Panel Layout for Mortgage Calculator */
+        .mortgage-panels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .mortgage-panels {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .panel-header {
+            margin-bottom: 24px;
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-subtitle {
+            font-size: 14px;
+            color: #6e6e73;
+            line-height: 1.5;
+        }
+
+        /* Frequency Selector (Segmented Buttons) */
+        .frequency-selector {
+            display: flex;
+            gap: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #e5e5e7;
+            margin-bottom: 24px;
+        }
+
+        .frequency-btn {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            background-color: white;
+            color: #6e6e73;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-right: 1px solid #e5e5e7;
+        }
+
+        .frequency-btn:last-child {
+            border-right: none;
+        }
+
+        .frequency-btn:hover {
+            background-color: #f5f5f7;
+        }
+
+        .frequency-btn.active {
+            background-color: #667eea;
+            color: white;
+        }
+
+        /* Comparison Cards */
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 640px) {
+            .comparison-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .comparison-card {
+            background-color: #f5f5f7;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .comparison-card.with-extra {
+            background-color: rgba(80, 201, 206, 0.1);
+            border: 2px solid #50c9ce;
+        }
+
+        .comparison-card-title {
+            font-size: 13px;
+            color: #6e6e73;
+            font-weight: 600;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .comparison-card.with-extra .comparison-card-title {
+            color: #50c9ce;
+        }
+
+        .comparison-stat {
+            margin-bottom: 12px;
+        }
+
+        .comparison-stat:last-child {
+            margin-bottom: 0;
+        }
+
+        .comparison-stat-label {
+            font-size: 12px;
+            color: #6e6e73;
+            margin-bottom: 4px;
+        }
+
+        .comparison-stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1d1d1f;
+        }
+
+        .comparison-card.with-extra .comparison-stat-value {
+            color: #50c9ce;
+        }
+
+        /* Savings Highlights */
+        .savings-highlights {
+            background-color: rgba(80, 201, 206, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #50c9ce;
+        }
+
+        .savings-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #50c9ce;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .savings-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(80, 201, 206, 0.2);
+        }
+
+        .savings-stat:last-child {
+            border-bottom: none;
+        }
+
+        .savings-label {
+            font-size: 14px;
+            color: #6e6e73;
+        }
+
+        .savings-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #50c9ce;
+        }
+
+        .no-savings-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6e6e73;
+        }
+
+        .no-savings-message-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        /* Advanced options */
+        .advanced-toggle {
+            text-align: center;
+            margin: 24px 0;
+        }
+
+        .advanced-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s ease;
+        }
+
+        .advanced-link:hover {
+            color: #764ba2;
+        }
+
+        .advanced-link::after {
+            content: '▼';
+            font-size: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .advanced-link.open::after {
+            transform: rotate(180deg);
+        }
+
+        .advanced-section {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .advanced-section.show {
+            max-height: 500px;
+        }
+
+        .advanced-content {
+            padding-top: 20px;
+            border-top: 1px solid #e5e5e7;
+            margin-top: 8px;
+        }
+
+        /* Chart container */
+        .chart-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 32px;
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 12px;
+        }
+
+        .chart-container canvas {
+            max-height: 280px;
+            margin-bottom: 20px;
+        }
+
+        .chart-legend {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            margin-top: 4px;
+            flex-shrink: 0;
+        }
+
+        .legend-content {
+            flex: 1;
+        }
+
+        .legend-label {
+            font-size: 13px;
+            color: #6e6e73;
+            margin-bottom: 2px;
+            font-weight: 500;
+        }
+
+        .legend-value {
+            font-size: 15px;
+            color: #1d1d1f;
+            font-weight: 600;
+        }
+
+        /* Dashboard placeholder */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            text-align: center;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6e6e73;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">F</div>
+                <div class="logo-text">FinanceHub</div>
+            </div>
+            
+            <nav class="nav-items">
+                <div class="nav-item active" data-page="dashboard">
+                    <div class="nav-icon">📊</div>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item" data-page="mortgage">
+                    <div class="nav-icon">🏠</div>
+                    <span>Mortgage Calculator</span>
+                </div>
+                <div class="nav-item" data-page="refinance">
+                    <div class="nav-icon">🔄</div>
+                    <span>Refinance Calculator</span>
+                </div>
+                <div class="nav-item" data-page="investment">
+                    <div class="nav-icon">📈</div>
+                    <span>Investment Calculator</span>
+                </div>
+                <div class="nav-item" data-page="projection">
+                    <div class="nav-icon">🎯</div>
+                    <span>Projection Calculator</span>
+                </div>
+                <div class="nav-item" data-page="re-vs-stocks">
+                    <div class="nav-icon">⚖️</div>
+                    <span>Real Estate vs Stocks Calculator</span>
+                </div>
+                <div class="nav-item" data-page="mortgage-rates">
+                    <div class="nav-icon">📊</div>
+                    <span>Mortgage Rates</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Page -->
+            <div class="page active" id="dashboard">
+                <div class="page-header">
+                    <h1 class="page-title">Dashboard</h1>
+                    <p class="page-subtitle">Overview of your financial tools</p>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">Coming Soon</div>
+                    <div class="dashboard-card">Coming Soon</div>
+                    <div class="dashboard-card">Coming Soon</div>
+                </div>
+            </div>
+
+            <!-- Mortgage Calculator Page -->
+            <div class="page" id="mortgage">
+                <div class="page-header">
+                    <h1 class="page-title">Mortgage Calculator</h1>
+                    <p class="page-subtitle">Calculate your monthly mortgage payment</p>
+                </div>
+                
+                <!-- Two Panel Layout -->
+                <div class="mortgage-panels">
+                    <!-- Left Panel: Original Calculator -->
+                    <div class="panel">
+                        <!-- Pie Chart Section -->
+                        <div class="chart-container" id="mortgageChartContainer">
+                            <canvas id="mortgageChart"></canvas>
+                            <div class="chart-legend" id="chartLegend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #4a90e2;"></div>
+                                <div class="legend-content">
+                                    <div class="legend-label">Principal & Interest</div>
+                                    <div class="legend-value" id="legendPI">$0/mo</div>
+                                </div>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #f5a623;"></div>
+                                <div class="legend-content">
+                                    <div class="legend-label">Property Taxes</div>
+                                    <div class="legend-value" id="legendTaxes">$0/mo</div>
+                                </div>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #e94b4b;"></div>
+                                <div class="legend-content">
+                                    <div class="legend-label">HOA Fees</div>
+                                    <div class="legend-value" id="legendHOA">$0/mo</div>
+                                </div>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background-color: #50c9ce;"></div>
+                                <div class="legend-content">
+                                    <div class="legend-label">Home Insurance</div>
+                                    <div class="legend-value" id="legendInsurance">$0/mo</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form id="mortgageForm">
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Home Price</label>
+                                <span class="slider-value" id="homePriceValue">$500,000</span>
+                            </div>
+                            <input type="range" class="form-slider" id="homePrice" min="50000" max="5000000" value="500000" step="10000">
+                        </div>
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Down Payment <span class="slider-percentage" id="downPaymentDollar">($100,000)</span></label>
+                                <span class="slider-value" id="downPaymentValue">20.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="downPayment" min="0" max="100" value="20" step="0.25">
+                        </div>
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Interest Rate</label>
+                                <span class="slider-value" id="interestRateValue">6.5%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="interestRate" min="2" max="12" value="6.5" step="0.125">
+                        </div>
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Loan Term</label>
+                                <span class="slider-value" id="loanTermValue">30 years</span>
+                            </div>
+                            <input type="range" class="form-slider" id="loanTerm" min="5" max="30" value="30" step="1">
+                        </div>
+                        
+                        <!-- Advanced Options Section -->
+                        <div class="advanced-section" id="advancedSection">
+                            <div class="advanced-content">
+                                <div class="form-group">
+                                    <div class="slider-header">
+                                        <label class="form-label">Property Taxes <span class="slider-percentage" id="propertyTaxesDollar">($0/year)</span></label>
+                                        <span class="slider-value" id="propertyTaxesValue">0.00%</span>
+                                    </div>
+                                    <input type="range" class="form-slider" id="propertyTaxes" min="0" max="3" value="0" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <div class="slider-header">
+                                        <label class="form-label">HOA Fees</label>
+                                        <span class="slider-value" id="hoaValue">$0/month</span>
+                                    </div>
+                                    <input type="range" class="form-slider" id="hoa" min="0" max="1000" value="0" step="10">
+                                </div>
+                                <div class="form-group">
+                                    <div class="slider-header">
+                                        <label class="form-label">Homeowners Insurance</label>
+                                        <span class="slider-value" id="homeInsuranceValue">$0/year</span>
+                                    </div>
+                                    <input type="range" class="form-slider" id="homeInsurance" min="0" max="10000" value="0" step="50">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="advanced-toggle">
+                            <a class="advanced-link" id="advancedToggle">Advanced Options</a>
+                        </div>
+                    </form>
+                    
+                    <div class="result-section show" id="mortgageResults">
+                        <div class="result-item result-highlight">
+                            <span class="result-label">Monthly Payment (Principal & Interest)</span>
+                            <span class="result-value" id="monthlyPayment">$0</span>
+                        </div>
+                        <div class="result-item" id="monthlyTaxesResult" style="display: none;">
+                            <span class="result-label">Monthly Property Taxes</span>
+                            <span class="result-value" id="monthlyTaxes">$0</span>
+                        </div>
+                        <div class="result-item" id="monthlyHoaResult" style="display: none;">
+                            <span class="result-label">Monthly HOA Fees</span>
+                            <span class="result-value" id="monthlyHoa">$0</span>
+                        </div>
+                        <div class="result-item" id="monthlyInsuranceResult" style="display: none;">
+                            <span class="result-label">Monthly Insurance</span>
+                            <span class="result-value" id="monthlyInsurance">$0</span>
+                        </div>
+                        <div class="result-item result-highlight" id="totalMonthlyResult" style="display: none;">
+                            <span class="result-label">Total Monthly Payment</span>
+                            <span class="result-value" id="totalMonthly">$0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Loan Amount</span>
+                            <span class="result-value" id="loanAmount">$0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Total Interest Paid</span>
+                            <span class="result-value" id="totalInterest">$0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Total Amount Paid</span>
+                            <span class="result-value" id="totalPaid">$0</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Amortization Graph Link -->
+                    <div class="amortization-link-container" id="amortizationLinkContainer" style="display: none;">
+                        <a href="#" class="amortization-link" id="showAmortizationGraph">View Amortization Graph</a>
+                    </div>
+                    
+                    <!-- Amortization Graph Section -->
+                    <div class="amortization-graph-section" id="amortizationGraphSection" style="display: none;">
+                        <h3 style="margin-bottom: 20px; color: #1d1d1f;">Principal and Interest Paid Yearly</h3>
+                        <canvas id="amortizationChart"></canvas>
+                        
+                        <!-- Amortization Table -->
+                        <div class="amortization-table-container" id="amortizationTableContainer">
+                            <h3 style="margin: 32px 0 20px; color: #1d1d1f;">Totals over <span id="loanTermDisplay">30</span> years</h3>
+                            
+                            <div class="totals-row">
+                                <div class="total-item">
+                                    <div class="total-label">All Payments</div>
+                                    <div class="total-value" id="totalAllPayments">$0</div>
+                                </div>
+                                <div class="total-item">
+                                    <div class="total-label">Principal</div>
+                                    <div class="total-value" id="totalPrincipalSum">$0</div>
+                                </div>
+                                <div class="total-item">
+                                    <div class="total-label">Interest</div>
+                                    <div class="total-value" id="totalInterestSum">$0</div>
+                                </div>
+                            </div>
+                            
+                            <div class="amortization-table-wrapper">
+                                <table class="amortization-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Mo</th>
+                                            <th>Principal</th>
+                                            <th>Interest</th>
+                                            <th>Balance</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="amortizationTableBody">
+                                        <!-- Table rows will be generated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    <!-- End Left Panel -->
+                    
+                    <!-- Right Panel: Extra Payments -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title">💰 Accelerate Your Payoff</div>
+                            <div class="panel-subtitle">
+                                See how extra payments shorten your loan and save on interest
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Additional Payment Amount</label>
+                                <span class="slider-value" id="extraPaymentValue">$0</span>
+                            </div>
+                            <input type="range" class="form-slider" id="extraPayment" min="0" max="50000" value="0" step="100">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" style="display: block; margin-bottom: 8px;">Payment Frequency</label>
+                            <div class="frequency-selector">
+                                <button type="button" class="frequency-btn active" data-frequency="biweekly">Biweekly</button>
+                                <button type="button" class="frequency-btn" data-frequency="monthly">Monthly</button>
+                                <button type="button" class="frequency-btn" data-frequency="yearly">Yearly</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Comparison Cards -->
+                        <div id="extraPaymentResults">
+                            <div class="comparison-container">
+                                <div class="comparison-card">
+                                    <div class="comparison-card-title">Without Extra</div>
+                                    <div class="comparison-stat">
+                                        <div class="comparison-stat-label">Payoff Time</div>
+                                        <div class="comparison-stat-value" id="originalYears">30y</div>
+                                    </div>
+                                    <div class="comparison-stat">
+                                        <div class="comparison-stat-label">Interest Paid</div>
+                                        <div class="comparison-stat-value" id="originalInterest" style="font-size: 20px;">$0</div>
+                                    </div>
+                                    <div class="comparison-stat">
+                                        <div class="comparison-stat-label">Total Paid</div>
+                                        <div class="comparison-stat-value" id="originalTotal">$0</div>
+                                    </div>
+                                    <div class="comparison-stat">
+                                        <div class="comparison-stat-label">Payoff Date</div>
+                                        <div class="comparison-stat-value" id="originalDate" style="font-size: 18px;">--</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="comparison-card with-extra">
+                                    <div class="comparison-card-title">With Extra ✓</div>
+                                    <div class="comparison-stat">
+                                        <div class="comparison-stat-label">Payoff Time</div>
+                                        <div class="comparison-stat-value" id="extraYears">30y</div>
+                                    </div>
+                                    <div class="comparison-stat">
+                                        <div class="comparison-stat-label">Interest Paid</div>
+                                        <div class="comparison-stat-value" id="extraInterest" style="font-size: 20px;">$0</div>
+                                    </div>
+                                    <div class="comparison-stat">
+                                        <div class="comparison-stat-label">Total Paid</div>
+                                        <div class="comparison-stat-value" id="extraTotal">$0</div>
+                                    </div>
+                                    <div class="comparison-stat">
+                                        <div class="comparison-stat-label">Payoff Date</div>
+                                        <div class="comparison-stat-value" id="extraDate" style="font-size: 18px;">--</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Savings Highlights -->
+                            <div id="savingsHighlights" style="display: none;">
+                                <div class="savings-highlights">
+                                    <div class="savings-title">💰 Your Savings</div>
+                                    <div class="savings-stat">
+                                        <span class="savings-label">Years Saved</span>
+                                        <span class="savings-value" id="yearsSaved">0 years</span>
+                                    </div>
+                                    <div class="savings-stat">
+                                        <span class="savings-label">Interest Saved</span>
+                                        <span class="savings-value" id="interestSaved">$0</span>
+                                    </div>
+                                    <div class="savings-stat">
+                                        <span class="savings-label">Total Saved</span>
+                                        <span class="savings-value" id="totalSaved">$0</span>
+                                    </div>
+                                    <div class="savings-stat">
+                                        <span class="savings-label">Payments Saved</span>
+                                        <span class="savings-value" id="paymentsSaved">0 payments</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="noSavingsMessage" class="no-savings-message">
+                                <div class="no-savings-message-icon">💡</div>
+                                <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Add Extra Payments</div>
+                                <div style="font-size: 14px;">Move the slider above to see how much you can save!</div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Right Panel -->
+                </div>
+            </div>
+
+            <!-- Refinance Calculator Page -->
+            <div class="page" id="refinance">
+                <div class="page-header">
+                    <h1 class="page-title">Refinance Calculator</h1>
+                    <p class="page-subtitle">Compare your current mortgage with a refinance option</p>
+                </div>
+                <div class="calculator-card">
+                    <form id="refinanceForm">
+                        <h3 style="margin-bottom: 20px; color: #667eea;">Current Mortgage</h3>
+                        <div class="form-group">
+                            <label class="form-label" for="currentBalance">Current Loan Balance ($)</label>
+                            <input type="number" class="form-input" id="currentBalance" placeholder="350000" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="currentRate">Current Interest Rate (%)</label>
+                            <input type="number" class="form-input" id="currentRate" placeholder="7.0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="remainingYears">Remaining Years</label>
+                            <input type="number" class="form-input" id="remainingYears" placeholder="25" required>
+                        </div>
+                        
+                        <h3 style="margin: 30px 0 20px; color: #667eea;">Refinance Option</h3>
+                        <div class="form-group">
+                            <label class="form-label" for="newRate">New Interest Rate (%)</label>
+                            <input type="number" class="form-input" id="newRate" placeholder="6.0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="newTerm">New Loan Term (years)</label>
+                            <input type="number" class="form-input" id="newTerm" placeholder="30" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="closingCosts">Closing Costs ($)</label>
+                            <input type="number" class="form-input" id="closingCosts" placeholder="5000" required>
+                        </div>
+                        <button type="submit" class="calculate-btn">Compare Options</button>
+                    </form>
+                    
+                    <div class="result-section" id="refinanceResults">
+                        <div class="result-item">
+                            <span class="result-label">Current Monthly Payment</span>
+                            <span class="result-value" id="currentPayment">$0</span>
+                        </div>
+                        <div class="result-item result-highlight">
+                            <span class="result-label">New Monthly Payment</span>
+                            <span class="result-value" id="newPayment">$0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Monthly Savings</span>
+                            <span class="result-value" id="monthlySavings">$0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Break-Even Point</span>
+                            <span class="result-value" id="breakEven">0 months</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investment Calculator Page -->
+            <div class="page" id="investment">
+                <div class="page-header">
+                    <h1 class="page-title">Investment Calculator</h1>
+                    <p class="page-subtitle">Project your investment growth over time</p>
+                </div>
+                <div class="calculator-card">
+                    <form id="investmentForm">
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Initial Capital</label>
+                                <span class="slider-value" id="initialCapitalValue">$10,000</span>
+                            </div>
+                            <input type="range" class="form-slider" id="initialCapital" min="0" max="1000000" value="10000" step="5000">
+                        </div>
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Annual Contribution</label>
+                                <span class="slider-value" id="annualContributionValue">$5,000</span>
+                            </div>
+                            <input type="range" class="form-slider" id="annualContribution" min="0" max="200000" value="5000" step="5000">
+                        </div>
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Expected Annual Return</label>
+                                <span class="slider-value" id="returnRateValue">8.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="returnRate" min="0" max="20" value="8" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Number of Years</label>
+                                <span class="slider-value" id="numYearsValue">20 years</span>
+                            </div>
+                            <input type="range" class="form-slider" id="numYears" min="1" max="50" value="20" step="1">
+                        </div>
+                        <button type="submit" class="calculate-btn">Calculate Growth</button>
+                    </form>
+                    
+                    <div class="result-section" id="investmentResults">
+                        <div class="result-item result-highlight">
+                            <span class="result-label">Future Value</span>
+                            <span class="result-value" id="futureValue">$0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Total Contributions</span>
+                            <span class="result-value" id="totalContributions">$0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Total Investment Gains</span>
+                            <span class="result-value" id="investmentGains">$0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Return on Investment</span>
+                            <span class="result-value" id="roi">0%</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Investment Growth Table Link -->
+                    <div class="amortization-link-container" id="investmentTableLinkContainer" style="display: none;">
+                        <a href="#" class="amortization-link" id="showInvestmentTable">View Investment Growth Table</a>
+                    </div>
+                    
+                    <!-- Investment Growth Table Section -->
+                    <div class="amortization-graph-section" id="investmentTableSection" style="display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 style="margin: 0; color: #1d1d1f;">Investment Growth Comparison</h3>
+                            <button type="button" class="open-window-btn" id="openTableNewWindow">
+                                Open in Window
+                            </button>
+                        </div>
+                        <p style="color: #6e6e73; margin-bottom: 20px; font-size: 14px;">
+                            Compare your investment growth across different return rates over time
+                        </p>
+                        <div class="amortization-table-wrapper" style="overflow-x: auto;">
+                            <table class="investment-growth-table">
+                                <thead>
+                                    <tr>
+                                        <th class="sticky-col">Year</th>
+                                        <th>2.0%</th>
+                                        <th>4.0%</th>
+                                        <th>5.0%</th>
+                                        <th>10.0%</th>
+                                        <th>12.0%</th>
+                                        <th>15.0%</th>
+                                        <th>18.0%</th>
+                                        <th>20.0%</th>
+                                        <th>25.0%</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="investmentTableBody">
+                                    <!-- Table rows will be generated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projection Calculator Page -->
+            <div class="page" id="projection">
+                <div class="page-header">
+                    <h1 class="page-title">Projection Calculator</h1>
+                    <p class="page-subtitle">Work backwards from your financial goal</p>
+                </div>
+                <div class="calculator-card">
+                    <form id="projectionForm">
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Target Capital Goal</label>
+                                <span class="slider-value" id="targetCapitalValue">$500,000</span>
+                            </div>
+                            <input type="range" class="form-slider" id="targetCapital" min="0" max="5000000" value="500000" step="50000">
+                        </div>
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Initial Capital (Starting Amount)</label>
+                                <span class="slider-value" id="projectionInitialCapitalValue">$0</span>
+                            </div>
+                            <input type="range" class="form-slider" id="projectionInitialCapital" min="0" max="500000" value="0" step="5000">
+                        </div>
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Time Horizon (Years)</label>
+                                <span class="slider-value" id="timeHorizonValue">20 years</span>
+                            </div>
+                            <input type="range" class="form-slider" id="timeHorizon" min="1" max="50" value="20" step="1">
+                        </div>
+                        <button type="submit" class="calculate-btn">Calculate Scenarios</button>
+                    </form>
+                    
+                    <div class="result-section" id="projectionResults">
+                        <h3 style="margin-bottom: 20px; color: #667eea;">Possible Paths to Your Goal</h3>
+                        <p style="color: #6e6e73; margin-bottom: 20px; font-size: 14px;">
+                            Here are various scenarios showing different combinations of annual contributions and expected returns to reach your target.
+                        </p>
+                        <div id="projectionScenariosContainer">
+                            <!-- Scenarios will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real Estate vs Stocks Calculator Page -->
+            <div class="page" id="re-vs-stocks">
+                <div class="page-header">
+                    <h1 class="page-title">Real Estate vs Stocks Calculator</h1>
+                    <p class="page-subtitle">Compare real estate investment returns against stock market performance</p>
+                </div>
+                
+                <!-- Common Inputs -->
+                <div class="calculator-card" style="margin-bottom: 30px;">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">Initial Parameters</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Initial Capital Available</label>
+                                <span class="slider-value" id="revsInitialCapitalValue">$100,000</span>
+                            </div>
+                            <input type="range" class="form-slider" id="initialCapitalSlider" min="10000" max="1000000" value="100000" step="10000">
+                        </div>
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Investment Time Horizon</label>
+                                <span class="slider-value" id="revsTimeHorizonValue">20 years</span>
+                            </div>
+                            <input type="range" class="form-slider" id="timeHorizonSlider" min="1" max="40" value="20" step="1">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Two Panel Layout -->
+                <div class="mortgage-panels">
+                    <!-- Left Panel: Inputs -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title">🏠 Real Estate Investment</div>
+                        </div>
+                        
+                        <h4 style="color: #1d1d1f; margin: 20px 0 12px; font-size: 14px; font-weight: 600;">Purchase Details</h4>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Property Price</label>
+                                <span class="slider-value" id="propertyPriceValue">$500,000</span>
+                            </div>
+                            <input type="range" class="form-slider" id="propertyPriceSlider" min="100000" max="2000000" value="500000" step="10000">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Down Payment</label>
+                                <span class="slider-value" id="downPaymentPctValue">20.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="downPaymentPctSlider" min="0" max="50" value="20" step="0.5">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Closing Costs</label>
+                                <span class="slider-value" id="closingCostsValue">3.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="closingCostsSlider" min="0" max="5" value="3" step="0.1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Mortgage Interest Rate</label>
+                                <span class="slider-value" id="mortgageRateValue">7.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="mortgageRateSlider" min="2" max="12" value="7" step="0.125">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Loan Term</label>
+                                <span class="slider-value" id="revsLoanTermValue">30 years</span>
+                            </div>
+                            <input type="range" class="form-slider" id="loanTermSlider" min="10" max="30" value="30" step="5">
+                        </div>
+                        
+                        <h4 style="color: #1d1d1f; margin: 20px 0 12px; font-size: 14px; font-weight: 600;">Income</h4>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Monthly Rent</label>
+                                <span class="slider-value" id="monthlyRentValue">$3,000</span>
+                            </div>
+                            <input type="range" class="form-slider" id="monthlyRentSlider" min="500" max="10000" value="3000" step="100">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Annual Rent Increase</label>
+                                <span class="slider-value" id="rentIncreaseValue">3.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="rentIncreaseSlider" min="0" max="10" value="3" step="0.5">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Vacancy Rate</label>
+                                <span class="slider-value" id="vacancyRateValue">5.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="vacancyRateSlider" min="0" max="20" value="5" step="1">
+                        </div>
+                        
+                        <h4 style="color: #1d1d1f; margin: 20px 0 12px; font-size: 14px; font-weight: 600;">Annual Expenses</h4>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Property Tax Rate</label>
+                                <span class="slider-value" id="propertyTaxValue">1.2%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="propertyTaxSlider" min="0" max="3" value="1.2" step="0.1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Annual Insurance</label>
+                                <span class="slider-value" id="insuranceValue">$1,500</span>
+                            </div>
+                            <input type="range" class="form-slider" id="insuranceSlider" min="0" max="5000" value="1500" step="100">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Maintenance (% of value)</label>
+                                <span class="slider-value" id="maintenanceValue">1.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="maintenanceSlider" min="0" max="3" value="1" step="0.1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Monthly HOA Fees</label>
+                                <span class="slider-value" id="hoaFeesValue">$0</span>
+                            </div>
+                            <input type="range" class="form-slider" id="hoaFeesSlider" min="0" max="1000" value="0" step="50">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Property Management Fee</label>
+                                <span class="slider-value" id="propMgmtValue">0.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="propMgmtSlider" min="0" max="15" value="0" step="0.5">
+                        </div>
+                        
+                        <h4 style="color: #1d1d1f; margin: 20px 0 12px; font-size: 14px; font-weight: 600;">Appreciation & Exit</h4>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Annual Appreciation</label>
+                                <span class="slider-value" id="appreciationValue">4.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="appreciationSlider" min="0" max="10" value="4" step="0.5">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Selling Costs</label>
+                                <span class="slider-value" id="sellingCostsValue">6.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="sellingCostsSlider" min="0" max="10" value="6" step="0.5">
+                        </div>
+                        
+                        <hr style="margin: 30px 0; border: none; border-top: 1px solid #e5e5e7;">
+                        
+                        <div class="panel-header">
+                            <div class="panel-title">📈 Stock Market Investment</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Annual Return</label>
+                                <span class="slider-value" id="stockReturnValue">10.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="stockReturnSlider" min="2" max="20" value="10" step="0.5">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Dividend Yield</label>
+                                <span class="slider-value" id="dividendYieldValue">2.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="dividendYieldSlider" min="0" max="8" value="2" step="0.25">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Management Fee</label>
+                                <span class="slider-value" id="mgmtFeeValue">0.1%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="mgmtFeeSlider" min="0" max="2" value="0.1" step="0.05">
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="slider-header">
+                                <label class="form-label">Capital Gains Tax</label>
+                                <span class="slider-value" id="capGainsTaxValue">15.0%</span>
+                            </div>
+                            <input type="range" class="form-slider" id="capGainsTaxSlider" min="0" max="30" value="15" step="1">
+                        </div>
+                        
+                        <div class="form-group" style="margin-top: 20px;">
+                            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                                <input type="checkbox" id="reinvestRECashFlow" style="width: 18px; height: 18px; cursor: pointer;">
+                                <span style="font-size: 14px; color: #1d1d1f;">Reinvest RE cash flow into stocks</span>
+                            </label>
+                        </div>
+                    </div>
+                    <!-- End Left Panel -->
+                    
+                    <!-- Right Panel: Results -->
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div class="panel-title">📊 Comparison Results</div>
+                        </div>
+                        
+                        <!-- Comparison Cards -->
+                        <div class="comparison-container" style="margin-bottom: 30px;">
+                            <div class="comparison-card" id="reCard">
+                                <div class="comparison-card-title">🏠 Real Estate</div>
+                                <div class="comparison-stat">
+                                    <div class="comparison-stat-label">Final Value</div>
+                                    <div class="comparison-stat-value" id="reFinalValue">$0</div>
+                                </div>
+                                <div class="comparison-stat">
+                                    <div class="comparison-stat-label">Total ROI</div>
+                                    <div class="comparison-stat-value" id="reROI" style="font-size: 20px;">0%</div>
+                                </div>
+                                <div class="comparison-stat">
+                                    <div class="comparison-stat-label">Annualized Return</div>
+                                    <div class="comparison-stat-value" id="reAnnualized" style="font-size: 20px;">0%</div>
+                                </div>
+                            </div>
+                            
+                            <div class="comparison-card" id="stockCard">
+                                <div class="comparison-card-title">📈 Stocks</div>
+                                <div class="comparison-stat">
+                                    <div class="comparison-stat-label">Final Value</div>
+                                    <div class="comparison-stat-value" id="stockFinalValue">$0</div>
+                                </div>
+                                <div class="comparison-stat">
+                                    <div class="comparison-stat-label">Total ROI</div>
+                                    <div class="comparison-stat-value" id="stockROI" style="font-size: 20px;">0%</div>
+                                </div>
+                                <div class="comparison-stat">
+                                    <div class="comparison-stat-label">Annualized Return</div>
+                                    <div class="comparison-stat-value" id="stockAnnualized" style="font-size: 20px;">0%</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Wealth Accumulation Chart -->
+                        <div style="margin-bottom: 30px;">
+                            <h4 style="color: #1d1d1f; margin-bottom: 16px; font-size: 16px; font-weight: 600;">Wealth Accumulation Over Time</h4>
+                            <canvas id="wealthChart" style="max-height: 300px;"></canvas>
+                        </div>
+                        
+                        <!-- Cash Flow Analysis -->
+                        <div style="background-color: #f5f5f7; border-radius: 12px; padding: 20px; margin-bottom: 30px;">
+                            <h4 style="color: #1d1d1f; margin-bottom: 16px; font-size: 16px; font-weight: 600;">Cash Flow Analysis</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                <div>
+                                    <div style="font-size: 12px; color: #6e6e73; margin-bottom: 4px;">Year 1 Monthly Cash Flow</div>
+                                    <div style="font-size: 16px; font-weight: 600; color: #1d1d1f;">
+                                        RE: <span id="reYear1CF">$0</span> | Stocks: <span id="stockYear1CF">$0</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 12px; color: #6e6e73; margin-bottom: 4px;">Final Year Monthly Cash Flow</div>
+                                    <div style="font-size: 16px; font-weight: 600; color: #1d1d1f;">
+                                        RE: <span id="reFinalCF">$0</span> | Stocks: <span id="stockFinalCF">$0</span>
+                                    </div>
+                                </div>
+                                <div style="grid-column: 1 / -1;">
+                                    <div style="font-size: 12px; color: #6e6e73; margin-bottom: 4px;">Total Cumulative Cash Flow</div>
+                                    <div style="font-size: 16px; font-weight: 600; color: #1d1d1f;">
+                                        RE: <span id="reTotalCF">$0</span> | Stocks: <span id="stockTotalCF">$0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Key Metrics -->
+                        <div style="background-color: #f5f5f7; border-radius: 12px; padding: 20px;">
+                            <h4 style="color: #1d1d1f; margin-bottom: 16px; font-size: 16px; font-weight: 600;">Key Metrics</h4>
+                            <div style="display: grid; gap: 12px;">
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e5e7;">
+                                    <span style="color: #6e6e73; font-size: 14px;">Initial Investment</span>
+                                    <span style="font-weight: 600; font-size: 14px;">RE: <span id="reInitial">$0</span> | Stocks: <span id="stockInitial">$0</span></span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e5e7;">
+                                    <span style="color: #6e6e73; font-size: 14px;">Leverage Ratio</span>
+                                    <span style="font-weight: 600; font-size: 14px;">RE: <span id="reLeverage">1:1</span> | Stocks: 1:1</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; padding: 8px 0;">
+                                    <span style="color: #6e6e73; font-size: 14px;">Break-Even Point</span>
+                                    <span style="font-weight: 600; font-size: 14px;" id="breakEvenPoint">Year --</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- End Right Panel -->
+                </div>
+            </div>
+
+            <!-- Mortgage Rates Page -->
+            <div class="page" id="mortgage-rates">
+                <div class="page-header">
+                    <h1 class="page-title">Current Mortgage Rates</h1>
+                    <p class="page-subtitle">Compare today's mortgage rates and trends</p>
+                </div>
+                <div class="calculator-card">
+                    <div style="text-align: center; padding: 60px 40px;">
+                        <div style="font-size: 48px; margin-bottom: 20px;">📊</div>
+                        <h2 style="color: #667eea; margin-bottom: 16px; font-size: 24px;">Mortgage Rates Coming Soon</h2>
+                        <p style="color: #6e6e73; font-size: 16px; line-height: 1.6; max-width: 600px; margin: 0 auto;">
+                            We're working on bringing you real-time mortgage rates from top lenders. 
+                            This feature will include rate comparisons, historical trends, and personalized rate estimates.
+                        </p>
+                        <div style="margin-top: 32px; padding: 20px; background-color: #f5f5f7; border-radius: 12px; max-width: 500px; margin-left: auto; margin-right: auto;">
+                            <p style="color: #6e6e73; font-size: 14px; margin-bottom: 12px;">
+                                <strong>Planned Features:</strong>
+                            </p>
+                            <ul style="text-align: left; color: #6e6e73; font-size: 14px; line-height: 1.8; list-style-position: inside;">
+                                <li>Live 30-year fixed mortgage rates</li>
+                                <li>15-year and ARM rate comparisons</li>
+                                <li>Historical rate charts</li>
+                                <li>Rate lock recommendations</li>
+                                <li>Personalized rate predictions</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Initialize mortgage pie chart
+        let mortgageChart = null;
+        
+        function initMortgageChart() {
+            const ctx = document.getElementById('mortgageChart').getContext('2d');
+            mortgageChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Principal & Interest', 'Property Taxes', 'HOA Fees', 'Home Insurance'],
+                    datasets: [{
+                        data: [1, 0, 0, 0],
+                        backgroundColor: [
+                            '#4a90e2',
+                            '#f5a623',
+                            '#e94b4b',
+                            '#50c9ce'
+                        ],
+                        borderWidth: 0,
+                        borderColor: 'transparent'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    cutout: '70%',
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: true,
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    
+                                    // Special handling for Principal & Interest segment (index 0)
+                                    if (context.dataIndex === 0) {
+                                        // Calculate P&I breakdown
+                                        const homePrice = parseFloat(document.getElementById('homePrice').value);
+                                        const downPaymentPercent = parseFloat(document.getElementById('downPayment').value);
+                                        const downPayment = homePrice * (downPaymentPercent / 100);
+                                        const interestRate = parseFloat(document.getElementById('interestRate').value);
+                                        const loanTerm = parseFloat(document.getElementById('loanTerm').value);
+                                        
+                                        const loanAmount = homePrice - downPayment;
+                                        const monthlyRate = (interestRate / 100) / 12;
+                                        const numPayments = loanTerm * 12;
+                                        
+                                        const monthlyPayment = loanAmount * 
+                                            (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / 
+                                            (Math.pow(1 + monthlyRate, numPayments) - 1);
+                                        
+                                        // Calculate first month's breakdown
+                                        const firstMonthInterest = loanAmount * monthlyRate;
+                                        const firstMonthPrincipal = monthlyPayment - firstMonthInterest;
+                                        
+                                        // Return array of lines for tooltip
+                                        return [
+                                            label + ': $' + value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ','),
+                                            '  Principal: $' + firstMonthPrincipal.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ','),
+                                            '  Interest: $' + firstMonthInterest.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+                                        ];
+                                    }
+                                    
+                                    // For other segments, show simple value
+                                    return label + ': $' + value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                                }
+                            }
+                        }
+                    }
+                },
+                plugins: [{
+                    id: 'centerText',
+                    afterDraw: function(chart) {
+                        const ctx = chart.ctx;
+                        const centerX = chart.chartArea.left + (chart.chartArea.right - chart.chartArea.left) / 2;
+                        const centerY = chart.chartArea.top + (chart.chartArea.bottom - chart.chartArea.top) / 2;
+                        
+                        ctx.save();
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        
+                        // Calculate total monthly payment
+                        const homePrice = parseFloat(document.getElementById('homePrice').value);
+                        const downPaymentPercent = parseFloat(document.getElementById('downPayment').value);
+                        const downPayment = homePrice * (downPaymentPercent / 100);
+                        const interestRate = parseFloat(document.getElementById('interestRate').value);
+                        const loanTerm = parseFloat(document.getElementById('loanTerm').value);
+                        const propertyTaxRate = parseFloat(document.getElementById('propertyTaxes').value) || 0;
+                        const hoa = parseFloat(document.getElementById('hoa').value) || 0;
+                        const homeInsurance = parseFloat(document.getElementById('homeInsurance').value) || 0;
+                        
+                        const loanAmount = homePrice - downPayment;
+                        const monthlyRate = (interestRate / 100) / 12;
+                        const numPayments = loanTerm * 12;
+                        
+                        const monthlyPayment = loanAmount * 
+                            (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / 
+                            (Math.pow(1 + monthlyRate, numPayments) - 1);
+                        
+                        const propertyTaxes = homePrice * (propertyTaxRate / 100);
+                        const monthlyTaxes = propertyTaxes / 12;
+                        const monthlyInsurance = homeInsurance / 12;
+                        const totalMonthly = monthlyPayment + monthlyTaxes + hoa + monthlyInsurance;
+                        
+                        // Draw "Your Payment" text
+                        ctx.font = 'bold 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                        ctx.fillStyle = '#1d1d1f';
+                        ctx.fillText('Your Payment', centerX, centerY - 15);
+                        
+                        // Draw total amount
+                        ctx.font = 'bold 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                        ctx.fillStyle = '#1d1d1f';
+                        ctx.fillText('$' + totalMonthly.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '/mo', centerX, centerY + 15);
+                        
+                        ctx.restore();
+                    }
+                }]
+            });
+        }
+        
+        function updateMortgageChart() {
+            if (!mortgageChart) return;
+            
+            const homePrice = parseFloat(document.getElementById('homePrice').value);
+            const downPaymentPercent = parseFloat(document.getElementById('downPayment').value);
+            const downPayment = homePrice * (downPaymentPercent / 100);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const loanTerm = parseFloat(document.getElementById('loanTerm').value);
+            const propertyTaxRate = parseFloat(document.getElementById('propertyTaxes').value) || 0;
+            const hoa = parseFloat(document.getElementById('hoa').value) || 0;
+            const homeInsurance = parseFloat(document.getElementById('homeInsurance').value) || 0;
+            
+            const loanAmount = homePrice - downPayment;
+            const monthlyRate = (interestRate / 100) / 12;
+            const numPayments = loanTerm * 12;
+            
+            const monthlyPayment = loanAmount * 
+                (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / 
+                (Math.pow(1 + monthlyRate, numPayments) - 1);
+            
+            const propertyTaxes = homePrice * (propertyTaxRate / 100);
+            const monthlyTaxes = propertyTaxes / 12;
+            const monthlyInsurance = homeInsurance / 12;
+            
+            mortgageChart.data.datasets[0].data = [
+                monthlyPayment,
+                monthlyTaxes,
+                hoa,
+                monthlyInsurance
+            ];
+            mortgageChart.update();
+            
+            // Update legend values
+            document.getElementById('legendPI').textContent = '$' + monthlyPayment.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '/mo';
+            document.getElementById('legendTaxes').textContent = '$' + monthlyTaxes.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '/mo';
+            document.getElementById('legendHOA').textContent = '$' + hoa.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '/mo';
+            document.getElementById('legendInsurance').textContent = '$' + monthlyInsurance.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '/mo';
+        }
+        
+        // Initialize chart when page loads
+        window.addEventListener('DOMContentLoaded', function() {
+            initMortgageChart();
+            updateMortgageChart();
+        });
+        
+        // Navigation functionality
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const targetPage = this.getAttribute('data-page');
+                
+                // Update active nav item
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show target page
+                document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+                document.getElementById(targetPage).classList.add('active');
+            });
+        });
+
+        // Advanced Options Toggle
+        document.getElementById('advancedToggle').addEventListener('click', function(e) {
+            e.preventDefault();
+            const advancedSection = document.getElementById('advancedSection');
+            const toggleLink = document.getElementById('advancedToggle');
+            
+            advancedSection.classList.toggle('show');
+            toggleLink.classList.toggle('open');
+            
+            if (advancedSection.classList.contains('show')) {
+                toggleLink.textContent = 'Hide Advanced Options';
+            } else {
+                toggleLink.textContent = 'Advanced Options';
+            }
+        });
+
+        // Helper function to format currency
+        function formatCurrency(value) {
+            return '$' + value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // Helper function to update slider gradient
+        function updateSliderGradient(slider) {
+            const value = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+            slider.style.background = `linear-gradient(to right, #007AFF 0%, #007AFF ${value}%, #d2d2d7 ${value}%, #d2d2d7 100%)`;
+        }
+
+        // Helper function to make value editable
+        function makeValueEditable(valueElement, slider, formatter, parser) {
+            valueElement.addEventListener('click', function() {
+                const currentValue = slider.value;
+                const originalText = this.textContent;
+                
+                // Create input element
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = currentValue;
+                input.style.cssText = 'font-size: 20px; font-weight: 600; color: #007AFF; border: none; background: transparent; text-align: right; width: 100%; outline: none;';
+                
+                // Replace text with input
+                this.textContent = '';
+                this.appendChild(input);
+                this.classList.add('editing');
+                input.focus();
+                input.select();
+                
+                // Function to restore and update value
+                const finishEdit = () => {
+                    let newValue = parser(input.value);
+                    
+                    // Validate and constrain value
+                    newValue = Math.max(parseFloat(slider.min), Math.min(parseFloat(slider.max), newValue));
+                    
+                    slider.value = newValue;
+                    updateSliderGradient(slider);
+                    
+                    // Update display
+                    this.textContent = formatter(newValue);
+                    this.classList.remove('editing');
+                    
+                    // Trigger input event to update any dependent values
+                    slider.dispatchEvent(new Event('input'));
+                };
+                
+                // Handle blur (clicking outside)
+                input.addEventListener('blur', finishEdit);
+                
+                // Handle Enter key
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        finishEdit();
+                    } else if (e.key === 'Escape') {
+                        valueElement.textContent = originalText;
+                        valueElement.classList.remove('editing');
+                    }
+                });
+            });
+        }
+
+        // Real-time calculation function
+        function calculateMortgageResults() {
+            const homePrice = parseFloat(document.getElementById('homePrice').value);
+            const downPaymentPercent = parseFloat(document.getElementById('downPayment').value);
+            const downPayment = homePrice * (downPaymentPercent / 100);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const loanTerm = parseFloat(document.getElementById('loanTerm').value);
+            
+            // Advanced options
+            const propertyTaxRate = parseFloat(document.getElementById('propertyTaxes').value) || 0;
+            const propertyTaxes = homePrice * (propertyTaxRate / 100);
+            const hoa = parseFloat(document.getElementById('hoa').value) || 0;
+            const homeInsurance = parseFloat(document.getElementById('homeInsurance').value) || 0;
+            
+            const loanAmount = homePrice - downPayment;
+            const monthlyRate = (interestRate / 100) / 12;
+            const numPayments = loanTerm * 12;
+            
+            const monthlyPayment = loanAmount * 
+                (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / 
+                (Math.pow(1 + monthlyRate, numPayments) - 1);
+            
+            const totalPaid = monthlyPayment * numPayments;
+            const totalInterest = totalPaid - loanAmount;
+            
+            // Advanced calculations
+            const monthlyTaxes = propertyTaxes / 12;
+            const monthlyInsurance = homeInsurance / 12;
+            const totalMonthly = monthlyPayment + monthlyTaxes + hoa + monthlyInsurance;
+            
+            // Update basic results
+            document.getElementById('monthlyPayment').textContent = '$' + monthlyPayment.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('loanAmount').textContent = '$' + loanAmount.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('totalInterest').textContent = '$' + totalInterest.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('totalPaid').textContent = '$' + totalPaid.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            
+            // Show/hide and update advanced results
+            const hasAdvanced = propertyTaxRate > 0 || hoa > 0 || homeInsurance > 0;
+            
+            if (hasAdvanced) {
+                if (monthlyTaxes > 0) {
+                    document.getElementById('monthlyTaxesResult').style.display = 'flex';
+                    document.getElementById('monthlyTaxes').textContent = '$' + monthlyTaxes.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                } else {
+                    document.getElementById('monthlyTaxesResult').style.display = 'none';
+                }
+                
+                if (hoa > 0) {
+                    document.getElementById('monthlyHoaResult').style.display = 'flex';
+                    document.getElementById('monthlyHoa').textContent = '$' + hoa.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                } else {
+                    document.getElementById('monthlyHoaResult').style.display = 'none';
+                }
+                
+                if (monthlyInsurance > 0) {
+                    document.getElementById('monthlyInsuranceResult').style.display = 'flex';
+                    document.getElementById('monthlyInsurance').textContent = '$' + monthlyInsurance.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                } else {
+                    document.getElementById('monthlyInsuranceResult').style.display = 'none';
+                }
+                
+                document.getElementById('totalMonthlyResult').style.display = 'flex';
+                document.getElementById('totalMonthly').textContent = '$' + totalMonthly.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            } else {
+                document.getElementById('monthlyTaxesResult').style.display = 'none';
+                document.getElementById('monthlyHoaResult').style.display = 'none';
+                document.getElementById('monthlyInsuranceResult').style.display = 'none';
+                document.getElementById('totalMonthlyResult').style.display = 'none';
+            }
+            
+            // Always show results section
+            document.getElementById('mortgageResults').classList.add('show');
+            
+            // Show amortization graph link
+            document.getElementById('amortizationLinkContainer').style.display = 'block';
+        }
+
+        // Amortization Graph
+        let amortizationChart = null;
+        
+        document.getElementById('showAmortizationGraph').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const graphSection = document.getElementById('amortizationGraphSection');
+            
+            // Toggle visibility
+            if (graphSection.style.display === 'none') {
+                graphSection.style.display = 'block';
+                this.textContent = 'Hide Amortization Graph';
+                
+                // Generate the graph
+                generateAmortizationGraph();
+            } else {
+                graphSection.style.display = 'none';
+                this.textContent = 'View Amortization Graph';
+            }
+        });
+        
+        function generateAmortizationGraph() {
+            const homePrice = parseFloat(document.getElementById('homePrice').value);
+            const downPaymentPercent = parseFloat(document.getElementById('downPayment').value);
+            const downPayment = homePrice * (downPaymentPercent / 100);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const loanTerm = parseFloat(document.getElementById('loanTerm').value);
+            
+            const loanAmount = homePrice - downPayment;
+            const monthlyRate = (interestRate / 100) / 12;
+            const numPayments = loanTerm * 12;
+            
+            const monthlyPayment = loanAmount * 
+                (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / 
+                (Math.pow(1 + monthlyRate, numPayments) - 1);
+            
+            // Calculate amortization schedule by year - always show 30 years
+            let balance = loanAmount;
+            const labels = [];
+            const yearlyPrincipal = [];
+            const yearlyInterest = [];
+            
+            for (let year = 1; year <= 30; year++) {
+                let yearPrincipalPaid = 0;
+                let yearInterestPaid = 0;
+                
+                // Only calculate if loan is still active
+                if (year <= loanTerm && balance > 0) {
+                    for (let month = 1; month <= 12; month++) {
+                        const interestPayment = balance * monthlyRate;
+                        const principalPayment = monthlyPayment - interestPayment;
+                        
+                        yearInterestPaid += interestPayment;
+                        yearPrincipalPaid += principalPayment;
+                        
+                        balance -= principalPayment;
+                        
+                        if (balance <= 0) {
+                            balance = 0;
+                            break;
+                        }
+                    }
+                }
+                
+                labels.push('Year ' + year);
+                yearlyPrincipal.push(yearPrincipalPaid);
+                yearlyInterest.push(yearInterestPaid);
+            }
+            
+            // Destroy existing chart if it exists
+            if (amortizationChart) {
+                amortizationChart.destroy();
+            }
+            
+            // Create new bar chart
+            const ctx = document.getElementById('amortizationChart').getContext('2d');
+            amortizationChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Principal Paid',
+                            data: yearlyPrincipal,
+                            backgroundColor: '#50c9ce',
+                            borderColor: '#50c9ce',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Interest Paid',
+                            data: yearlyInterest,
+                            backgroundColor: '#e94b4b',
+                            borderColor: '#e94b4b',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                padding: 15,
+                                font: {
+                                    size: 13
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += '$' + context.parsed.y.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Generate amortization table
+            generateAmortizationTable();
+        }
+        
+        function generateAmortizationTable() {
+            const homePrice = parseFloat(document.getElementById('homePrice').value);
+            const downPaymentPercent = parseFloat(document.getElementById('downPayment').value);
+            const downPayment = homePrice * (downPaymentPercent / 100);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const loanTerm = parseFloat(document.getElementById('loanTerm').value);
+            
+            const loanAmount = homePrice - downPayment;
+            const monthlyRate = (interestRate / 100) / 12;
+            const numPayments = loanTerm * 12;
+            
+            const monthlyPayment = loanAmount * 
+                (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / 
+                (Math.pow(1 + monthlyRate, numPayments) - 1);
+            
+            let balance = loanAmount;
+            let totalPrincipalPaid = 0;
+            let totalInterestPaid = 0;
+            
+            const tableBody = document.getElementById('amortizationTableBody');
+            tableBody.innerHTML = '';
+            
+            for (let year = 1; year <= loanTerm; year++) {
+                // Add year header row
+                const yearRow = document.createElement('tr');
+                yearRow.className = 'year-header';
+                yearRow.innerHTML = `
+                    <td colspan="4">Year ${year}</td>
+                `;
+                tableBody.appendChild(yearRow);
+                
+                for (let month = 1; month <= 12; month++) {
+                    const interestPayment = balance * monthlyRate;
+                    const principalPayment = monthlyPayment - interestPayment;
+                    
+                    totalPrincipalPaid += principalPayment;
+                    totalInterestPaid += interestPayment;
+                    
+                    balance -= principalPayment;
+                    
+                    if (balance < 0) {
+                        balance = 0;
+                    }
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${month}</td>
+                        <td>$${principalPayment.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</td>
+                        <td>$${interestPayment.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</td>
+                        <td>$${balance.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</td>
+                    `;
+                    tableBody.appendChild(row);
+                    
+                    if (balance <= 0) {
+                        break;
+                    }
+                }
+                
+                if (balance <= 0) {
+                    break;
+                }
+            }
+            
+            // Update totals
+            document.getElementById('loanTermDisplay').textContent = loanTerm;
+            document.getElementById('totalAllPayments').textContent = '$' + (totalPrincipalPaid + totalInterestPaid).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('totalPrincipalSum').textContent = '$' + totalPrincipalPaid.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('totalInterestSum').textContent = '$' + totalInterestPaid.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        }
+
+        // Mortgage Calculator Form Submit
+        // Refinance Calculator
+        const homePriceSlider = document.getElementById('homePrice');
+        const homePriceValue = document.getElementById('homePriceValue');
+        homePriceSlider.addEventListener('input', function() {
+            homePriceValue.textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+            updateDownPaymentDollar();
+            updatePropertyTaxDollar();
+            updateMortgageChart();
+            calculateMortgageResults();
+            calculateExtraPaymentResults();
+        });
+        updateSliderGradient(homePriceSlider);
+        makeValueEditable(homePriceValue, homePriceSlider, 
+            (val) => formatCurrency(val), 
+            (str) => parseFloat(str.replace(/[$,]/g, '')) || 0
+        );
+
+        // Down Payment Slider
+        const downPaymentSlider = document.getElementById('downPayment');
+        const downPaymentValue = document.getElementById('downPaymentValue');
+        const downPaymentDollar = document.getElementById('downPaymentDollar');
+        
+        function updateDownPaymentDollar() {
+            const homePrice = parseFloat(homePriceSlider.value);
+            const downPaymentPercent = parseFloat(downPaymentSlider.value);
+            const dollarAmount = homePrice * (downPaymentPercent / 100);
+            downPaymentDollar.textContent = `(${formatCurrency(dollarAmount)})`;
+        }
+        
+        downPaymentSlider.addEventListener('input', function() {
+            downPaymentValue.textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            updateDownPaymentDollar();
+            updateMortgageChart();
+            calculateMortgageResults();
+            calculateExtraPaymentResults();
+        });
+        updateSliderGradient(downPaymentSlider);
+        updateDownPaymentDollar();
+        makeValueEditable(downPaymentValue, downPaymentSlider, 
+            (val) => parseFloat(val).toFixed(1) + '%', 
+            (str) => parseFloat(str.replace(/%/g, '')) || 0
+        );
+
+        // Interest Rate Slider
+        const interestRateSlider = document.getElementById('interestRate');
+        const interestRateValue = document.getElementById('interestRateValue');
+        interestRateSlider.addEventListener('input', function() {
+            interestRateValue.textContent = parseFloat(this.value).toFixed(3) + '%';
+            updateSliderGradient(this);
+            updateMortgageChart();
+            calculateMortgageResults();
+            calculateExtraPaymentResults();
+        });
+        updateSliderGradient(interestRateSlider);
+        makeValueEditable(interestRateValue, interestRateSlider, 
+            (val) => parseFloat(val).toFixed(3) + '%', 
+            (str) => parseFloat(str.replace(/%/g, '')) || 0
+        );
+
+        // Loan Term Slider
+        const loanTermSlider = document.getElementById('loanTerm');
+        const loanTermValue = document.getElementById('loanTermValue');
+        loanTermSlider.addEventListener('input', function() {
+            loanTermValue.textContent = this.value + ' years';
+            updateSliderGradient(this);
+            updateMortgageChart();
+            calculateMortgageResults();
+            calculateExtraPaymentResults();
+        });
+        updateSliderGradient(loanTermSlider);
+        makeValueEditable(loanTermValue, loanTermSlider, 
+            (val) => val + ' years', 
+            (str) => parseFloat(str.replace(/[^0-9]/g, '')) || 0
+        );
+
+        // Property Taxes Slider
+        const propertyTaxesSlider = document.getElementById('propertyTaxes');
+        const propertyTaxesValue = document.getElementById('propertyTaxesValue');
+        const propertyTaxesDollar = document.getElementById('propertyTaxesDollar');
+        
+        function updatePropertyTaxDollar() {
+            const homePrice = parseFloat(homePriceSlider.value);
+            const taxRate = parseFloat(propertyTaxesSlider.value);
+            const dollarAmount = homePrice * (taxRate / 100);
+            propertyTaxesDollar.textContent = `(${formatCurrency(dollarAmount)}/year)`;
+        }
+        
+        propertyTaxesSlider.addEventListener('input', function() {
+            propertyTaxesValue.textContent = parseFloat(this.value).toFixed(2) + '%';
+            updateSliderGradient(this);
+            updatePropertyTaxDollar();
+            updateMortgageChart();
+            calculateMortgageResults();
+        });
+        updateSliderGradient(propertyTaxesSlider);
+        makeValueEditable(propertyTaxesValue, propertyTaxesSlider, 
+            (val) => parseFloat(val).toFixed(2) + '%', 
+            (str) => parseFloat(str.replace(/%/g, '')) || 0
+        );
+        updatePropertyTaxDollar();
+
+        // HOA Slider
+        const hoaSlider = document.getElementById('hoa');
+        const hoaValue = document.getElementById('hoaValue');
+        hoaSlider.addEventListener('input', function() {
+            hoaValue.textContent = formatCurrency(parseFloat(this.value)) + '/month';
+            updateSliderGradient(this);
+            updateMortgageChart();
+            calculateMortgageResults();
+        });
+        updateSliderGradient(hoaSlider);
+        makeValueEditable(hoaValue, hoaSlider, 
+            (val) => formatCurrency(val) + '/month', 
+            (str) => parseFloat(str.replace(/[$,\/month]/g, '')) || 0
+        );
+
+        // Home Insurance Slider
+        const homeInsuranceSlider = document.getElementById('homeInsurance');
+        const homeInsuranceValue = document.getElementById('homeInsuranceValue');
+        homeInsuranceSlider.addEventListener('input', function() {
+            homeInsuranceValue.textContent = formatCurrency(parseFloat(this.value)) + '/year';
+            updateSliderGradient(this);
+            updateMortgageChart();
+            calculateMortgageResults();
+        });
+        updateSliderGradient(homeInsuranceSlider);
+        makeValueEditable(homeInsuranceValue, homeInsuranceSlider, 
+            (val) => formatCurrency(val) + '/year', 
+            (str) => parseFloat(str.replace(/[$,\/year]/g, '')) || 0
+        );
+        
+        // Calculate initial values on page load
+        calculateMortgageResults();
+        
+        // Extra Payment Calculator
+        // ========================
+        
+        let currentFrequency = 'biweekly';
+        
+        // Extra Payment Slider
+        const extraPaymentSlider = document.getElementById('extraPayment');
+        const extraPaymentValue = document.getElementById('extraPaymentValue');
+        extraPaymentSlider.addEventListener('input', function() {
+            extraPaymentValue.textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+            calculateExtraPaymentResults();
+        });
+        updateSliderGradient(extraPaymentSlider);
+        makeValueEditable(extraPaymentValue, extraPaymentSlider, 
+            (val) => formatCurrency(val), 
+            (str) => parseFloat(str.replace(/[$,]/g, '')) || 0
+        );
+        
+        // Frequency Buttons
+        document.querySelectorAll('.frequency-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.frequency-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFrequency = this.getAttribute('data-frequency');
+                calculateExtraPaymentResults();
+            });
+        });
+        
+        function calculateExtraPaymentResults() {
+            const homePrice = parseFloat(document.getElementById('homePrice').value);
+            const downPaymentPercent = parseFloat(document.getElementById('downPayment').value);
+            const downPayment = homePrice * (downPaymentPercent / 100);
+            const interestRate = parseFloat(document.getElementById('interestRate').value);
+            const loanTerm = parseFloat(document.getElementById('loanTerm').value);
+            const extraPaymentInput = parseFloat(document.getElementById('extraPayment').value);
+            
+            const loanAmount = homePrice - downPayment;
+            const monthlyRate = (interestRate / 100) / 12;
+            const numPayments = loanTerm * 12;
+            
+            const monthlyPayment = loanAmount * 
+                (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / 
+                (Math.pow(1 + monthlyRate, numPayments) - 1);
+            
+            // Calculate without extra payments
+            const originalTotalPaid = monthlyPayment * numPayments;
+            const originalInterest = originalTotalPaid - loanAmount;
+            const startDate = new Date();
+            const originalPayoffDate = new Date(startDate);
+            originalPayoffDate.setMonth(originalPayoffDate.getMonth() + numPayments);
+            
+            // Update original values
+            document.getElementById('originalYears').textContent = loanTerm + 'y';
+            document.getElementById('originalInterest').textContent = formatCurrency(originalInterest);
+            document.getElementById('originalTotal').textContent = formatCurrency(originalTotalPaid);
+            document.getElementById('originalDate').textContent = originalPayoffDate.toLocaleDateString('en-US', { 
+                month: 'short', 
+                year: 'numeric' 
+            });
+            
+            // Calculate extra payment per month
+            let extraPaymentPerMonth = 0;
+            if (currentFrequency === 'monthly') {
+                extraPaymentPerMonth = extraPaymentInput;
+            } else if (currentFrequency === 'biweekly') {
+                // Biweekly: 26 payments per year
+                extraPaymentPerMonth = (extraPaymentInput * 26) / 12;
+            } else if (currentFrequency === 'yearly') {
+                // Yearly: 1 lump sum per year
+                extraPaymentPerMonth = extraPaymentInput / 12;
+            }
+            
+            if (extraPaymentPerMonth === 0) {
+                // No extra payments
+                document.getElementById('extraYears').textContent = loanTerm + 'y';
+                document.getElementById('extraInterest').textContent = formatCurrency(originalInterest);
+                document.getElementById('extraTotal').textContent = formatCurrency(originalTotalPaid);
+                document.getElementById('extraDate').textContent = originalPayoffDate.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    year: 'numeric' 
+                });
+                document.getElementById('savingsHighlights').style.display = 'none';
+                document.getElementById('noSavingsMessage').style.display = 'block';
+                return;
+            }
+            
+            // Calculate with extra payments
+            let balance = loanAmount;
+            let totalPaid = 0;
+            let monthsToPayoff = 0;
+            let totalInterestPaid = 0;
+            
+            for (let month = 1; month <= numPayments; month++) {
+                const interestPayment = balance * monthlyRate;
+                let principalPayment = monthlyPayment - interestPayment + extraPaymentPerMonth;
+                
+                // Don't overpay
+                if (principalPayment > balance) {
+                    principalPayment = balance;
+                }
+                
+                totalPaid += interestPayment + principalPayment;
+                totalInterestPaid += interestPayment;
+                balance -= principalPayment;
+                monthsToPayoff = month;
+                
+                if (balance <= 0) {
+                    break;
+                }
+            }
+            
+            const yearsToPayoff = monthsToPayoff / 12;
+            const extraPayoffDate = new Date(startDate);
+            extraPayoffDate.setMonth(extraPayoffDate.getMonth() + monthsToPayoff);
+            
+            // Update with extra values
+            const years = Math.floor(yearsToPayoff);
+            const months = Math.round((yearsToPayoff - years) * 12);
+            let payoffText = years + 'y';
+            if (months > 0) {
+                payoffText += ' ' + months + 'm';
+            }
+            document.getElementById('extraYears').textContent = payoffText;
+            document.getElementById('extraInterest').textContent = formatCurrency(totalInterestPaid);
+            document.getElementById('extraTotal').textContent = formatCurrency(totalPaid);
+            document.getElementById('extraDate').textContent = extraPayoffDate.toLocaleDateString('en-US', { 
+                month: 'short', 
+                year: 'numeric' 
+            });
+            
+            // Calculate savings
+            const yearsSaved = (numPayments - monthsToPayoff) / 12;
+            const interestSaved = originalInterest - totalInterestPaid;
+            const totalSaved = originalTotalPaid - totalPaid;
+            const paymentsSaved = numPayments - monthsToPayoff;
+            
+            // Update savings display
+            const yearsSavedText = Math.floor(yearsSaved) + ' years';
+            const monthsSaved = Math.round((yearsSaved - Math.floor(yearsSaved)) * 12);
+            const yearsSavedFull = yearsSavedText + (monthsSaved > 0 ? ' ' + monthsSaved + ' months' : '');
+            
+            document.getElementById('yearsSaved').textContent = yearsSavedFull;
+            document.getElementById('interestSaved').textContent = formatCurrency(interestSaved);
+            document.getElementById('totalSaved').textContent = formatCurrency(totalSaved);
+            document.getElementById('paymentsSaved').textContent = paymentsSaved + ' payments';
+            
+            document.getElementById('savingsHighlights').style.display = 'block';
+            document.getElementById('noSavingsMessage').style.display = 'none';
+        }
+        
+        // Initial calculation
+        calculateExtraPaymentResults();
+        
+        // Real Estate vs Stocks Calculator
+        // ================================
+        
+        let wealthChart = null;
+        
+        // Initialize all sliders
+        const revsInputs = {
+            initialCapital: document.getElementById('initialCapitalSlider'),
+            timeHorizon: document.getElementById('timeHorizonSlider'),
+            propertyPrice: document.getElementById('propertyPriceSlider'),
+            downPaymentPct: document.getElementById('downPaymentPctSlider'),
+            closingCosts: document.getElementById('closingCostsSlider'),
+            mortgageRate: document.getElementById('mortgageRateSlider'),
+            loanTerm: document.getElementById('loanTermSlider'),
+            monthlyRent: document.getElementById('monthlyRentSlider'),
+            rentIncrease: document.getElementById('rentIncreaseSlider'),
+            vacancyRate: document.getElementById('vacancyRateSlider'),
+            propertyTax: document.getElementById('propertyTaxSlider'),
+            insurance: document.getElementById('insuranceSlider'),
+            maintenance: document.getElementById('maintenanceSlider'),
+            hoaFees: document.getElementById('hoaFeesSlider'),
+            propMgmt: document.getElementById('propMgmtSlider'),
+            appreciation: document.getElementById('appreciationSlider'),
+            sellingCosts: document.getElementById('sellingCostsSlider'),
+            stockReturn: document.getElementById('stockReturnSlider'),
+            dividendYield: document.getElementById('dividendYieldSlider'),
+            mgmtFee: document.getElementById('mgmtFeeSlider'),
+            capGainsTax: document.getElementById('capGainsTaxSlider'),
+            reinvestRECashFlow: document.getElementById('reinvestRECashFlow')
+        };
+        
+        // Setup slider event listeners
+        revsInputs.initialCapital.addEventListener('input', function() {
+            document.getElementById('revsInitialCapitalValue').textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.initialCapital);
+        
+        revsInputs.timeHorizon.addEventListener('input', function() {
+            document.getElementById('revsTimeHorizonValue').textContent = this.value + ' years';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.timeHorizon);
+        
+        revsInputs.propertyPrice.addEventListener('input', function() {
+            document.getElementById('propertyPriceValue').textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.propertyPrice);
+        
+        revsInputs.downPaymentPct.addEventListener('input', function() {
+            document.getElementById('downPaymentPctValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.downPaymentPct);
+        
+        revsInputs.closingCosts.addEventListener('input', function() {
+            document.getElementById('closingCostsValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.closingCosts);
+        
+        revsInputs.mortgageRate.addEventListener('input', function() {
+            document.getElementById('mortgageRateValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.mortgageRate);
+        
+        revsInputs.loanTerm.addEventListener('input', function() {
+            document.getElementById('revsLoanTermValue').textContent = this.value + ' years';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.loanTerm);
+        
+        revsInputs.monthlyRent.addEventListener('input', function() {
+            document.getElementById('monthlyRentValue').textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.monthlyRent);
+        
+        revsInputs.rentIncrease.addEventListener('input', function() {
+            document.getElementById('rentIncreaseValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.rentIncrease);
+        
+        revsInputs.vacancyRate.addEventListener('input', function() {
+            document.getElementById('vacancyRateValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.vacancyRate);
+        
+        revsInputs.propertyTax.addEventListener('input', function() {
+            document.getElementById('propertyTaxValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.propertyTax);
+        
+        revsInputs.insurance.addEventListener('input', function() {
+            document.getElementById('insuranceValue').textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.insurance);
+        
+        revsInputs.maintenance.addEventListener('input', function() {
+            document.getElementById('maintenanceValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.maintenance);
+        
+        revsInputs.hoaFees.addEventListener('input', function() {
+            document.getElementById('hoaFeesValue').textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.hoaFees);
+        
+        revsInputs.propMgmt.addEventListener('input', function() {
+            document.getElementById('propMgmtValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.propMgmt);
+        
+        revsInputs.appreciation.addEventListener('input', function() {
+            document.getElementById('appreciationValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.appreciation);
+        
+        revsInputs.sellingCosts.addEventListener('input', function() {
+            document.getElementById('sellingCostsValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.sellingCosts);
+        
+        revsInputs.stockReturn.addEventListener('input', function() {
+            document.getElementById('stockReturnValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.stockReturn);
+        
+        revsInputs.dividendYield.addEventListener('input', function() {
+            document.getElementById('dividendYieldValue').textContent = parseFloat(this.value).toFixed(2) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.dividendYield);
+        
+        revsInputs.mgmtFee.addEventListener('input', function() {
+            document.getElementById('mgmtFeeValue').textContent = parseFloat(this.value).toFixed(2) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.mgmtFee);
+        
+        revsInputs.capGainsTax.addEventListener('input', function() {
+            document.getElementById('capGainsTaxValue').textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+            calculateREvsStocks();
+        });
+        updateSliderGradient(revsInputs.capGainsTax);
+        
+        revsInputs.reinvestRECashFlow.addEventListener('change', calculateREvsStocks);
+        
+        function calculateREvsStocks() {
+            // Safety check - make sure all elements exist
+            if (!revsInputs.initialCapital || !revsInputs.propertyPrice) {
+                console.log('RE vs Stocks calculator not ready yet');
+                return;
+            }
+            
+            try {
+                // Get all input values
+                const initialCapital = parseFloat(revsInputs.initialCapital.value);
+                const timeHorizon = parseInt(revsInputs.timeHorizon.value);
+                const propertyPrice = parseFloat(revsInputs.propertyPrice.value);
+                const downPaymentPct = parseFloat(revsInputs.downPaymentPct.value) / 100;
+                const closingCostsPct = parseFloat(revsInputs.closingCosts.value) / 100;
+                const mortgageRate = parseFloat(revsInputs.mortgageRate.value) / 100;
+                const loanTerm = parseInt(revsInputs.loanTerm.value);
+                const monthlyRent = parseFloat(revsInputs.monthlyRent.value);
+                const rentIncrease = parseFloat(revsInputs.rentIncrease.value) / 100;
+                const vacancyRate = parseFloat(revsInputs.vacancyRate.value) / 100;
+                const propertyTaxRate = parseFloat(revsInputs.propertyTax.value) / 100;
+                const insurance = parseFloat(revsInputs.insurance.value);
+                const maintenanceRate = parseFloat(revsInputs.maintenance.value) / 100;
+                const hoaFees = parseFloat(revsInputs.hoaFees.value);
+                const propMgmtRate = parseFloat(revsInputs.propMgmt.value) / 100;
+                const appreciationRate = parseFloat(revsInputs.appreciation.value) / 100;
+                const sellingCostsPct = parseFloat(revsInputs.sellingCosts.value) / 100;
+                const stockReturn = parseFloat(revsInputs.stockReturn.value) / 100;
+                const dividendYield = parseFloat(revsInputs.dividendYield.value) / 100;
+                const mgmtFee = parseFloat(revsInputs.mgmtFee.value) / 100;
+                const capGainsTax = parseFloat(revsInputs.capGainsTax.value) / 100;
+                const reinvestCF = revsInputs.reinvestRECashFlow.checked;
+            
+            // REAL ESTATE CALCULATION
+            const downPayment = propertyPrice * downPaymentPct;
+            const closingCosts = propertyPrice * closingCostsPct;
+            const reInitialInvestment = downPayment + closingCosts;
+            const loanAmount = propertyPrice - downPayment;
+            
+            // Monthly mortgage payment (P&I only)
+            const monthlyRate = mortgageRate / 12;
+            const numPayments = loanTerm * 12;
+            const monthlyMortgage = monthlyRate === 0 ? 
+                loanAmount / numPayments : 
+                loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, numPayments)) / (Math.pow(1 + monthlyRate, numPayments) - 1);
+            
+            // Calculate year by year
+            let propertyValue = propertyPrice;
+            let remainingMortgage = loanAmount;
+            let reEquity = propertyValue - remainingMortgage;
+            let reTotalCashFlow = 0;
+            let reYear1CF = 0;
+            let reFinalCF = 0;
+            const reYearlyValues = [reEquity];
+            
+            for (let year = 1; year <= timeHorizon; year++) {
+                // Property appreciation
+                propertyValue *= (1 + appreciationRate);
+                
+                // Rent income (adjusted for vacancy and increase)
+                const yearlyRent = monthlyRent * Math.pow(1 + rentIncrease, year - 1) * 12 * (1 - vacancyRate);
+                
+                // Expenses
+                const yearlyPropertyTax = propertyValue * propertyTaxRate;
+                const yearlyMaintenance = propertyValue * maintenanceRate;
+                const yearlyHOA = hoaFees * 12;
+                const yearlyPropMgmt = yearlyRent * propMgmtRate;
+                const totalExpenses = yearlyPropertyTax + insurance + yearlyMaintenance + yearlyHOA + yearlyPropMgmt;
+                
+                // Mortgage payments for the year
+                const yearlyMortgagePayment = year <= loanTerm ? monthlyMortgage * 12 : 0;
+                
+                // Principal paydown calculation
+                if (year <= loanTerm) {
+                    let yearStartBalance = remainingMortgage;
+                    for (let month = 1; month <= 12; month++) {
+                        const interestPayment = yearStartBalance * monthlyRate;
+                        const principalPayment = monthlyMortgage - interestPayment;
+                        yearStartBalance -= principalPayment;
+                    }
+                    remainingMortgage = yearStartBalance;
+                }
+                
+                // Net cash flow
+                const netCashFlow = yearlyRent - totalExpenses - yearlyMortgagePayment;
+                reTotalCashFlow += netCashFlow;
+                
+                if (year === 1) reYear1CF = netCashFlow / 12;
+                if (year === timeHorizon) reFinalCF = netCashFlow / 12;
+                
+                // Current equity
+                reEquity = propertyValue - remainingMortgage;
+                reYearlyValues.push(reEquity);
+            }
+            
+            // Final sale
+            const grossSalePrice = propertyValue;
+            const netSalePrice = grossSalePrice * (1 - sellingCostsPct) - remainingMortgage;
+            
+            // STOCK MARKET CALCULATION
+            let stockPortfolio = initialCapital;
+            let stockTotalCashFlow = 0;
+            let stockYear1CF = 0;
+            let stockFinalCF = 0;
+            const stockYearlyValues = [initialCapital];
+            
+            for (let year = 1; year <= timeHorizon; year++) {
+                // Dividend income
+                const dividendIncome = stockPortfolio * dividendYield;
+                stockTotalCashFlow += dividendIncome;
+                
+                if (year === 1) stockYear1CF = dividendIncome / 12;
+                if (year === timeHorizon) stockFinalCF = dividendIncome / 12;
+                
+                // Reinvest RE cash flow if enabled
+                if (reinvestCF && year <= timeHorizon) {
+                    const reYearCF = (monthlyRent * Math.pow(1 + rentIncrease, year - 1) * 12 * (1 - vacancyRate)) -
+                                    (propertyPrice * Math.pow(1 + appreciationRate, year - 1) * (propertyTaxRate + maintenanceRate) + 
+                                     insurance + hoaFees * 12) - 
+                                    (year <= loanTerm ? monthlyMortgage * 12 : 0);
+                    if (reYearCF > 0) {
+                        stockPortfolio += reYearCF;
+                    }
+                }
+                
+                // Portfolio growth (capital appreciation + reinvested dividends - fees)
+                stockPortfolio = stockPortfolio * (1 + dividendYield) * (1 + stockReturn) * (1 - mgmtFee);
+                
+                stockYearlyValues.push(stockPortfolio);
+            }
+            
+            // Apply capital gains tax
+            const capitalGains = stockPortfolio - initialCapital;
+            const afterTaxStockValue = stockPortfolio - (capitalGains * capGainsTax);
+            
+            // Calculate ROI and annualized returns
+            const reROI = ((netSalePrice - reInitialInvestment) / reInitialInvestment) * 100;
+            const stockROI = ((afterTaxStockValue - initialCapital) / initialCapital) * 100;
+            
+            const reAnnualized = (Math.pow(netSalePrice / reInitialInvestment, 1 / timeHorizon) - 1) * 100;
+            const stockAnnualized = (Math.pow(afterTaxStockValue / initialCapital, 1 / timeHorizon) - 1) * 100;
+            
+            // Find break-even point
+            let breakEvenYear = null;
+            for (let i = 1; i < reYearlyValues.length; i++) {
+                if (reYearlyValues[i] > stockYearlyValues[i] && (breakEvenYear === null || !breakEvenYear)) {
+                    breakEvenYear = i;
+                    break;
+                }
+            }
+            
+            // Update UI
+            document.getElementById('reFinalValue').textContent = formatCurrency(netSalePrice);
+            document.getElementById('reROI').textContent = reROI.toFixed(1) + '%';
+            document.getElementById('reAnnualized').textContent = reAnnualized.toFixed(1) + '%';
+            
+            document.getElementById('stockFinalValue').textContent = formatCurrency(afterTaxStockValue);
+            document.getElementById('stockROI').textContent = stockROI.toFixed(1) + '%';
+            document.getElementById('stockAnnualized').textContent = stockAnnualized.toFixed(1) + '%';
+            
+            // Highlight winner
+            const reCard = document.getElementById('reCard');
+            const stockCard = document.getElementById('stockCard');
+            reCard.classList.remove('with-extra');
+            stockCard.classList.remove('with-extra');
+            
+            if (netSalePrice > afterTaxStockValue) {
+                reCard.classList.add('with-extra');
+            } else {
+                stockCard.classList.add('with-extra');
+            }
+            
+            // Cash flow
+            document.getElementById('reYear1CF').textContent = formatCurrency(reYear1CF);
+            document.getElementById('stockYear1CF').textContent = formatCurrency(stockYear1CF);
+            document.getElementById('reFinalCF').textContent = formatCurrency(reFinalCF);
+            document.getElementById('stockFinalCF').textContent = formatCurrency(stockFinalCF);
+            document.getElementById('reTotalCF').textContent = formatCurrency(reTotalCashFlow);
+            document.getElementById('stockTotalCF').textContent = formatCurrency(stockTotalCashFlow);
+            
+            // Key metrics
+            document.getElementById('reInitial').textContent = formatCurrency(reInitialInvestment);
+            document.getElementById('stockInitial').textContent = formatCurrency(initialCapital);
+            document.getElementById('reLeverage').textContent = (propertyPrice / downPayment).toFixed(1) + ':1';
+            document.getElementById('breakEvenPoint').textContent = breakEvenYear ? `Year ${breakEvenYear}` : 'Never';
+            
+            // Update chart
+            updateWealthChart(reYearlyValues, stockYearlyValues, timeHorizon);
+            
+            } catch (error) {
+                console.error('Error in calculateREvsStocks:', error);
+            }
+        }
+        
+        function updateWealthChart(reValues, stockValues, years) {
+            const canvas = document.getElementById('wealthChart');
+            if (!canvas) {
+                console.log('Chart canvas not found');
+                return;
+            }
+            
+            const ctx = canvas.getContext('2d');
+            
+            if (wealthChart) {
+                wealthChart.destroy();
+            }
+            
+            const labels = [];
+            for (let i = 0; i <= years; i++) {
+                labels.push(i);
+            }
+            
+            wealthChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Real Estate',
+                        data: reValues,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.1
+                    }, {
+                        label: 'Stocks',
+                        data: stockValues,
+                        borderColor: '#50c9ce',
+                        backgroundColor: 'rgba(80, 201, 206, 0.1)',
+                        borderWidth: 3,
+                        fill: false,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + formatCurrency(context.parsed.y);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Years'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Portfolio Value'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return '$' + (value / 1000).toFixed(0) + 'K';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Initial calculation
+        calculateREvsStocks();
+
+        // Refinance Calculator
+        document.getElementById('refinanceForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentBalance = parseFloat(document.getElementById('currentBalance').value);
+            const currentRate = parseFloat(document.getElementById('currentRate').value);
+            const remainingYears = parseFloat(document.getElementById('remainingYears').value);
+            const newRate = parseFloat(document.getElementById('newRate').value);
+            const newTerm = parseFloat(document.getElementById('newTerm').value);
+            const closingCosts = parseFloat(document.getElementById('closingCosts').value);
+            
+            // Current mortgage payment
+            const currentMonthlyRate = (currentRate / 100) / 12;
+            const currentPayments = remainingYears * 12;
+            const currentPayment = currentBalance * 
+                (currentMonthlyRate * Math.pow(1 + currentMonthlyRate, currentPayments)) / 
+                (Math.pow(1 + currentMonthlyRate, currentPayments) - 1);
+            
+            // New mortgage payment
+            const newLoanAmount = currentBalance + closingCosts;
+            const newMonthlyRate = (newRate / 100) / 12;
+            const newPayments = newTerm * 12;
+            const newPayment = newLoanAmount * 
+                (newMonthlyRate * Math.pow(1 + newMonthlyRate, newPayments)) / 
+                (Math.pow(1 + newMonthlyRate, newPayments) - 1);
+            
+            const monthlySavings = currentPayment - newPayment;
+            const breakEvenMonths = closingCosts / monthlySavings;
+            
+            document.getElementById('currentPayment').textContent = '$' + currentPayment.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('newPayment').textContent = '$' + newPayment.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('monthlySavings').textContent = '$' + monthlySavings.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('breakEven').textContent = Math.ceil(breakEvenMonths) + ' months';
+            
+            document.getElementById('refinanceResults').classList.add('show');
+        });
+
+        // Investment Calculator Sliders
+        
+        // Initial Capital Slider
+        const initialCapitalSlider = document.getElementById('initialCapital');
+        const initialCapitalValue = document.getElementById('initialCapitalValue');
+        initialCapitalSlider.addEventListener('input', function() {
+            initialCapitalValue.textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+        });
+        updateSliderGradient(initialCapitalSlider);
+        makeValueEditable(initialCapitalValue, initialCapitalSlider, 
+            (val) => formatCurrency(val), 
+            (str) => parseFloat(str.replace(/[$,]/g, '')) || 0
+        );
+
+        // Annual Contribution Slider
+        const annualContributionSlider = document.getElementById('annualContribution');
+        const annualContributionValue = document.getElementById('annualContributionValue');
+        annualContributionSlider.addEventListener('input', function() {
+            annualContributionValue.textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+        });
+        updateSliderGradient(annualContributionSlider);
+        makeValueEditable(annualContributionValue, annualContributionSlider, 
+            (val) => formatCurrency(val), 
+            (str) => parseFloat(str.replace(/[$,]/g, '')) || 0
+        );
+
+        // Return Rate Slider
+        const returnRateSlider = document.getElementById('returnRate');
+        const returnRateValue = document.getElementById('returnRateValue');
+        returnRateSlider.addEventListener('input', function() {
+            returnRateValue.textContent = parseFloat(this.value).toFixed(1) + '%';
+            updateSliderGradient(this);
+        });
+        updateSliderGradient(returnRateSlider);
+        makeValueEditable(returnRateValue, returnRateSlider, 
+            (val) => parseFloat(val).toFixed(1) + '%', 
+            (str) => parseFloat(str.replace(/%/g, '')) || 0
+        );
+
+        // Number of Years Slider
+        const numYearsSlider = document.getElementById('numYears');
+        const numYearsValue = document.getElementById('numYearsValue');
+        numYearsSlider.addEventListener('input', function() {
+            numYearsValue.textContent = this.value + ' years';
+            updateSliderGradient(this);
+        });
+        updateSliderGradient(numYearsSlider);
+        makeValueEditable(numYearsValue, numYearsSlider, 
+            (val) => val + ' years', 
+            (str) => parseFloat(str.replace(/[^0-9]/g, '')) || 0
+        );
+
+        // Investment Calculator Form Submit
+        document.getElementById('investmentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const initialCapital = parseFloat(document.getElementById('initialCapital').value);
+            const annualContribution = parseFloat(document.getElementById('annualContribution').value);
+            const returnRate = parseFloat(document.getElementById('returnRate').value) / 100;
+            const numYears = parseFloat(document.getElementById('numYears').value);
+            
+            // Future value of initial investment
+            const fvInitial = initialCapital * Math.pow(1 + returnRate, numYears);
+            
+            // Future value of annual contributions (annuity)
+            const fvContributions = annualContribution * 
+                ((Math.pow(1 + returnRate, numYears) - 1) / returnRate);
+            
+            const futureValue = fvInitial + fvContributions;
+            const totalContributions = initialCapital + (annualContribution * numYears);
+            const investmentGains = futureValue - totalContributions;
+            const roi = ((futureValue - totalContributions) / totalContributions * 100);
+            
+            // Update the Future Value label to include years
+            document.querySelector('#investmentResults .result-highlight .result-label').textContent = `Future Value after ${numYears} ${numYears === 1 ? 'year' : 'years'}`;
+            
+            document.getElementById('futureValue').textContent = '$' + futureValue.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('totalContributions').textContent = '$' + totalContributions.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('investmentGains').textContent = '$' + investmentGains.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('roi').textContent = roi.toFixed(2) + '%';
+            
+            document.getElementById('investmentResults').classList.add('show');
+            
+            // Show investment table link
+            document.getElementById('investmentTableLinkContainer').style.display = 'block';
+        });
+        
+        // Investment Growth Table Toggle
+        document.getElementById('showInvestmentTable').addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const tableSection = document.getElementById('investmentTableSection');
+            
+            // Toggle visibility
+            if (tableSection.style.display === 'none') {
+                tableSection.style.display = 'block';
+                this.textContent = 'Hide Investment Growth Table';
+                
+                // Generate the table
+                generateInvestmentTable();
+            } else {
+                tableSection.style.display = 'none';
+                this.textContent = 'View Investment Growth Table';
+            }
+        });
+        
+        function generateInvestmentTable() {
+            const initialCapital = parseFloat(document.getElementById('initialCapital').value);
+            const annualContribution = parseFloat(document.getElementById('annualContribution').value);
+            const currentReturnRate = parseFloat(document.getElementById('returnRate').value);
+            const numYears = parseInt(document.getElementById('numYears').value);
+            
+            const rates = [2, 4, 5, 10, 12, 15, 18, 20, 25]; // Interest rates to display
+            const tableBody = document.getElementById('investmentTableBody');
+            tableBody.innerHTML = '';
+            
+            for (let year = 1; year <= numYears; year++) {
+                const row = document.createElement('tr');
+                
+                // Year column
+                const yearCell = document.createElement('td');
+                yearCell.textContent = year;
+                row.appendChild(yearCell);
+                
+                // Calculate value for each interest rate
+                rates.forEach(rate => {
+                    const rateDecimal = rate / 100;
+                    
+                    // Future value of initial investment
+                    const fvInitial = initialCapital * Math.pow(1 + rateDecimal, year);
+                    
+                    // Future value of annual contributions (annuity)
+                    const fvContributions = annualContribution * 
+                        ((Math.pow(1 + rateDecimal, year) - 1) / rateDecimal);
+                    
+                    const futureValue = fvInitial + fvContributions;
+                    
+                    const cell = document.createElement('td');
+                    cell.textContent = '$' + futureValue.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                    
+                    // Highlight the column that matches the current slider rate (within 0.5%)
+                    if (Math.abs(currentReturnRate - rate) < 1) {
+                        cell.classList.add('highlight');
+                    }
+                    
+                    row.appendChild(cell);
+                });
+                
+                tableBody.appendChild(row);
+            }
+        }
+        
+        // Open Investment Table in New Window
+        document.getElementById('openTableNewWindow').addEventListener('click', function() {
+            const initialCapital = parseFloat(document.getElementById('initialCapital').value);
+            const annualContribution = parseFloat(document.getElementById('annualContribution').value);
+            const currentReturnRate = parseFloat(document.getElementById('returnRate').value);
+            const numYears = parseInt(document.getElementById('numYears').value);
+            
+            const rates = [2, 4, 5, 10, 12, 15, 18, 20, 25];
+            
+            // Generate HTML for the new window
+            let htmlContent = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investment Growth Table</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f7;
+            padding: 40px 20px;
+            color: #1d1d1f;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        
+        .subtitle {
+            color: #6e6e73;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .parameters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+            padding: 24px;
+            background-color: #f5f5f7;
+            border-radius: 8px;
+        }
+        
+        .param-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .param-label {
+            font-size: 13px;
+            color: #6e6e73;
+            font-weight: 500;
+        }
+        
+        .param-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        thead {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        th {
+            padding: 14px 16px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        th:first-child {
+            text-align: left;
+        }
+        
+        th:last-child {
+            border-right: none;
+        }
+        
+        tbody tr {
+            border-bottom: 1px solid #e5e5e7;
+        }
+        
+        tbody tr:nth-child(5n) {
+            background-color: #f9f9fb;
+            font-weight: 600;
+        }
+        
+        tbody tr:hover {
+            background-color: #f5f5f7;
+        }
+        
+        td {
+            padding: 12px 16px;
+            font-size: 14px;
+            text-align: right;
+        }
+        
+        td:first-child {
+            text-align: left;
+            font-weight: 600;
+            color: #6e6e73;
+        }
+        
+        td.highlight {
+            background-color: rgba(102, 126, 234, 0.15);
+            font-weight: 600;
+        }
+        
+        @media print {
+            body {
+                background-color: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Investment Growth Comparison Table</h1>
+        <p class="subtitle">Compare your investment growth across different return rates over time</p>
+        
+        <div class="parameters">
+            <div class="param-item">
+                <div class="param-label">Initial Capital</div>
+                <div class="param-value">$${initialCapital.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</div>
+            </div>
+            <div class="param-item">
+                <div class="param-label">Annual Contribution</div>
+                <div class="param-value">$${annualContribution.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</div>
+            </div>
+            <div class="param-item">
+                <div class="param-label">Expected Annual Return</div>
+                <div class="param-value">${currentReturnRate.toFixed(1)}%</div>
+            </div>
+            <div class="param-item">
+                <div class="param-label">Number of Years</div>
+                <div class="param-value">${numYears} years</div>
+            </div>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>2.0%</th>
+                    <th>4.0%</th>
+                    <th>5.0%</th>
+                    <th>10.0%</th>
+                    <th>12.0%</th>
+                    <th>15.0%</th>
+                    <th>18.0%</th>
+                    <th>20.0%</th>
+                    <th>25.0%</th>
+                </tr>
+            </thead>
+            <tbody>
+`;
+            
+            // Generate table rows
+            for (let year = 1; year <= numYears; year++) {
+                htmlContent += '<tr>';
+                htmlContent += `<td>${year}</td>`;
+                
+                rates.forEach(rate => {
+                    const rateDecimal = rate / 100;
+                    const fvInitial = initialCapital * Math.pow(1 + rateDecimal, year);
+                    const fvContributions = annualContribution * 
+                        ((Math.pow(1 + rateDecimal, year) - 1) / rateDecimal);
+                    const futureValue = fvInitial + fvContributions;
+                    
+                    const highlightClass = Math.abs(currentReturnRate - rate) < 1 ? ' class="highlight"' : '';
+                    htmlContent += `<td${highlightClass}>$${futureValue.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</td>`;
+                });
+                
+                htmlContent += '</tr>';
+            }
+            
+            htmlContent += `
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
+`;
+            
+            // Open new window
+            const newWindow = window.open('', '_blank', 'width=1200,height=800,scrollbars=yes');
+            newWindow.document.write(htmlContent);
+            newWindow.document.close();
+        });
+        
+        // Projection Calculator Sliders
+        
+        // Target Capital Slider
+        const targetCapitalSlider = document.getElementById('targetCapital');
+        const targetCapitalValue = document.getElementById('targetCapitalValue');
+        targetCapitalSlider.addEventListener('input', function() {
+            targetCapitalValue.textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+        });
+        updateSliderGradient(targetCapitalSlider);
+        makeValueEditable(targetCapitalValue, targetCapitalSlider, 
+            (val) => formatCurrency(val), 
+            (str) => parseFloat(str.replace(/[$,]/g, '')) || 0
+        );
+
+        // Projection Initial Capital Slider
+        const projectionInitialCapitalSlider = document.getElementById('projectionInitialCapital');
+        const projectionInitialCapitalValue = document.getElementById('projectionInitialCapitalValue');
+        projectionInitialCapitalSlider.addEventListener('input', function() {
+            projectionInitialCapitalValue.textContent = formatCurrency(parseFloat(this.value));
+            updateSliderGradient(this);
+        });
+        updateSliderGradient(projectionInitialCapitalSlider);
+        makeValueEditable(projectionInitialCapitalValue, projectionInitialCapitalSlider, 
+            (val) => formatCurrency(val), 
+            (str) => parseFloat(str.replace(/[$,]/g, '')) || 0
+        );
+
+        // Time Horizon Slider
+        const timeHorizonSlider = document.getElementById('timeHorizon');
+        const timeHorizonValue = document.getElementById('timeHorizonValue');
+        timeHorizonSlider.addEventListener('input', function() {
+            timeHorizonValue.textContent = this.value + ' years';
+            updateSliderGradient(this);
+        });
+        updateSliderGradient(timeHorizonSlider);
+        makeValueEditable(timeHorizonValue, timeHorizonSlider, 
+            (val) => val + ' years', 
+            (str) => parseFloat(str.replace(/[^0-9]/g, '')) || 0
+        );
+
+        // Projection Calculator Form Submit
+        document.getElementById('projectionForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const targetCapital = parseFloat(document.getElementById('targetCapital').value);
+            const initialCapital = parseFloat(document.getElementById('projectionInitialCapital').value);
+            const timeHorizon = parseInt(document.getElementById('timeHorizon').value);
+            
+            generateProjectionScenarios(targetCapital, initialCapital, timeHorizon);
+            
+            document.getElementById('projectionResults').classList.add('show');
+        });
+        
+        function generateProjectionScenarios(targetCapital, initialCapital, years) {
+            const container = document.getElementById('projectionScenariosContainer');
+            container.innerHTML = '';
+            
+            // Calculate the remaining amount needed (target minus initial capital growth)
+            const scenarios = [
+                { rate: 5, contribution: 'low', label: 'Conservative', badge: 'Low Risk' },
+                { rate: 7, contribution: 'medium', label: 'Moderate', badge: 'Balanced' },
+                { rate: 10, contribution: 'high', label: 'Growth', badge: 'Higher Risk' },
+                { rate: 12, contribution: 'aggressive', label: 'Aggressive', badge: 'High Risk' },
+                { rate: 8, contribution: 'balanced', label: 'Balanced Growth', badge: 'Moderate' },
+                { rate: 6, contribution: 'steady', label: 'Steady Savings', badge: 'Stable' }
+            ];
+            
+            scenarios.forEach(scenario => {
+                const returnRate = scenario.rate / 100;
+                
+                // Calculate future value of initial capital
+                const fvInitial = initialCapital * Math.pow(1 + returnRate, years);
+                
+                // Calculate remaining amount needed from contributions
+                const remainingNeeded = targetCapital - fvInitial;
+                
+                // Calculate required annual contribution
+                // Using future value of annuity formula: FV = P * ((1+r)^n - 1) / r
+                // Solving for P (annual payment): P = FV * r / ((1+r)^n - 1)
+                let requiredContribution = 0;
+                if (remainingNeeded > 0) {
+                    requiredContribution = remainingNeeded * returnRate / (Math.pow(1 + returnRate, years) - 1);
+                }
+                
+                // Calculate total contributions
+                const totalContributions = initialCapital + (requiredContribution * years);
+                
+                // Calculate how much comes from growth
+                const growthAmount = targetCapital - totalContributions;
+                
+                // Only show if reasonable (positive or zero contributions and not impossibly high)
+                if (requiredContribution >= 0 && requiredContribution < 10000000) {
+                    const card = document.createElement('div');
+                    card.className = 'scenario-card';
+                    card.innerHTML = `
+                        <div class="scenario-header">
+                            <div class="scenario-title">${scenario.label}</div>
+                            <div class="scenario-badge">${scenario.badge}</div>
+                        </div>
+                        <div class="scenario-detail">
+                            <span class="scenario-label">Initial Capital</span>
+                            <span class="scenario-value">$${initialCapital.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span>
+                        </div>
+                        <div class="scenario-detail">
+                            <span class="scenario-label">Annual Contribution</span>
+                            <span class="scenario-value">$${requiredContribution.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span>
+                        </div>
+                        <div class="scenario-detail">
+                            <span class="scenario-label">Expected Return</span>
+                            <span class="scenario-value">${scenario.rate.toFixed(1)}%</span>
+                        </div>
+                        <div class="scenario-detail">
+                            <span class="scenario-label">Total Invested</span>
+                            <span class="scenario-value">$${totalContributions.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span>
+                        </div>
+                        <div class="scenario-detail">
+                            <span class="scenario-label">Growth Amount</span>
+                            <span class="scenario-value" style="color: #50c9ce;">$${growthAmount.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}</span>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
